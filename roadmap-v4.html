@@ -50,13 +50,13 @@ h1{margin:0;font-size:18px;font-weight:700;letter-spacing:-.01em;white-space:now
 .pill[aria-pressed=true]{background:var(--ring);color:#fff;border-color:var(--ink)}
 @media (prefers-color-scheme:dark){.pill[aria-pressed=true]{color:#101216}}
 .zb{width:42px;padding:0;font-size:20px}
-#sheet{background:var(--sheet);border-top:2px solid var(--ink);border-radius:20px 20px 0 0;padding:8px 16px calc(14px + env(safe-area-inset-bottom));min-height:156px;max-height:50dvh;overflow-y:auto;flex:none;transition:max-height .22s ease,min-height .22s ease}
-#sheet.min{min-height:68px;max-height:68px;overflow:hidden;padding-bottom:8px}
-#sheet.max{min-height:74dvh;max-height:82dvh}
-#shbar{display:flex;align-items:center;justify-content:center;position:relative;padding:4px 0 8px;cursor:grab;touch-action:none;user-select:none}
-.grip{width:42px;height:5px;border-radius:99px;background:var(--muted);opacity:.55}
-.sh-btns{position:absolute;right:0;top:0;display:flex;gap:6px}
-.shb{width:28px;height:24px;padding:0;border-radius:8px;border:1.5px solid var(--ink);background:var(--paper);color:var(--text);font:inherit;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center}
+#sheet{background:var(--sheet);border-top:2px solid var(--ink);border-radius:20px 20px 0 0;padding:0 16px calc(14px + env(safe-area-inset-bottom));height:42dvh;min-height:64px;max-height:84dvh;overflow-y:auto;flex:none;transition:height .22s ease}
+#sheet.drag{transition:none}
+#sheet.min{height:64px!important;overflow:hidden;padding-bottom:6px}
+#sheet.max{height:80dvh}
+#shbar{display:flex;align-items:center;justify-content:center;padding:11px 0 10px;cursor:grab;touch-action:none;user-select:none;position:sticky;top:0;background:var(--sheet);z-index:2}
+#shbar:active{cursor:grabbing}
+.grip{width:44px;height:5px;border-radius:99px;background:var(--muted);opacity:.6}
 .sh-hdr{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
 #pt{margin:0 0 6px;font-size:19px;font-weight:700;flex:1}
 #addn{flex:none;width:36px;height:36px;padding:0;border-radius:11px;border:2px solid var(--ink);background:#e9d5ff;color:#101216;font:inherit;font-size:20px;font-weight:700;box-shadow:2px 2px 0 var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center}
@@ -87,10 +87,7 @@ h1{margin:0;font-size:18px;font-weight:700;letter-spacing:-.01em;white-space:now
   <div class="fab fr"><button class="pill zb" id="zo" aria-label="Уменьшить">−</button><button class="pill zb" id="zi" aria-label="Увеличить">+</button></div>
 </div>
 <div id="sheet">
-  <div id="shbar">
-    <span class="grip"></span>
-    <div class="sh-btns"><button class="shb" id="shup" type="button" title="Открыть вверх">▴</button><button class="shb" id="shdn" type="button" title="Опустить вниз">▾</button></div>
-  </div>
+  <div id="shbar"><span class="grip"></span></div>
   <div class="sh-hdr"><p id="pt">Нажми на узел</p><button id="addn" title="Добавить свою заметку" hidden>+</button></div>
   <p id="pq">Выбирай билет и вопрос сверху. Крупные узлы — разделы ответа, мелкие — детали (с. по Струкову–Серову, 2015).</p>
   <p id="px" hidden></p>
@@ -909,21 +906,45 @@ let sheetMode='mid';
 function setSheet(m){
   sheetMode=m;
   const sh=$('sheet');
+  sh.style.height='';
   sh.classList.toggle('min',m==='min');
   sh.classList.toggle('max',m==='max');
   if(m==='min')sh.scrollTop=0;
 }
-$('shup').onclick=e=>{e.stopPropagation();setSheet(sheetMode==='min'?'mid':'max')};
-$('shdn').onclick=e=>{e.stopPropagation();setSheet(sheetMode==='max'?'mid':'min')};
-let shY=null;
-$('shbar').addEventListener('pointerdown',e=>{if(e.target.closest('.shb'))return;shY=e.clientY;$('shbar').setPointerCapture(e.pointerId)});
-$('shbar').addEventListener('pointerup',e=>{
-  if(shY===null)return;
-  const dy=e.clientY-shY;shY=null;
-  if(dy>24)setSheet(sheetMode==='max'?'mid':'min');
-  else if(dy<-24)setSheet(sheetMode==='min'?'mid':'max');
-  else setSheet(sheetMode==='min'?'mid':'min');
+let shDrag=null;
+$('shbar').addEventListener('pointerdown',e=>{
+  const sh=$('sheet');
+  shDrag={y:e.clientY,h:sh.getBoundingClientRect().height,moved:false};
+  sh.classList.add('drag');
+  $('shbar').setPointerCapture(e.pointerId);
 });
+$('shbar').addEventListener('pointermove',e=>{
+  if(!shDrag)return;
+  const dy=shDrag.y-e.clientY;
+  if(!shDrag.moved&&Math.abs(dy)>5)shDrag.moved=true;
+  if(!shDrag.moved)return;
+  const sh=$('sheet');
+  sh.classList.remove('min','max');
+  const nh=clamp(shDrag.h+dy,64,window.innerHeight*0.84);
+  sh.style.height=nh+'px';
+});
+function endSheet(e){
+  if(!shDrag)return;
+  const sh=$('sheet'),dy=shDrag.y-e.clientY,wasMoved=shDrag.moved;
+  shDrag=null;
+  sh.classList.remove('drag');
+  if(!wasMoved){
+    setSheet(sheetMode==='min'?'mid':'min');
+    return;
+  }
+  const h=sh.getBoundingClientRect().height,vh=window.innerHeight;
+  if(dy<-40&&h<vh*0.38)setSheet('min');
+  else if(h<vh*0.22)setSheet('min');
+  else if(h>vh*0.58||(dy>50&&h>vh*0.42))setSheet('max');
+  else setSheet('mid');
+}
+$('shbar').addEventListener('pointerup',endSheet);
+$('shbar').addEventListener('pointercancel',endSheet);
 addEventListener('resize',fit);
 renderBars();buildMap();
 </script>
