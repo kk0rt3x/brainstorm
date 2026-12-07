@@ -50,7 +50,13 @@ h1{margin:0;font-size:18px;font-weight:700;letter-spacing:-.01em;white-space:now
 .pill[aria-pressed=true]{background:var(--ring);color:#fff;border-color:var(--ink)}
 @media (prefers-color-scheme:dark){.pill[aria-pressed=true]{color:#101216}}
 .zb{width:42px;padding:0;font-size:20px}
-#sheet{background:var(--sheet);border-top:2px solid var(--ink);border-radius:20px 20px 0 0;padding:14px 16px calc(14px + env(safe-area-inset-bottom));min-height:156px;max-height:52dvh;overflow-y:auto;flex:none}
+#sheet{background:var(--sheet);border-top:2px solid var(--ink);border-radius:20px 20px 0 0;padding:8px 16px calc(14px + env(safe-area-inset-bottom));min-height:156px;max-height:50dvh;overflow-y:auto;flex:none;transition:max-height .22s ease,min-height .22s ease}
+#sheet.min{min-height:68px;max-height:68px;overflow:hidden;padding-bottom:8px}
+#sheet.max{min-height:74dvh;max-height:82dvh}
+#shbar{display:flex;align-items:center;justify-content:center;position:relative;padding:4px 0 8px;cursor:grab;touch-action:none;user-select:none}
+.grip{width:42px;height:5px;border-radius:99px;background:var(--muted);opacity:.55}
+.sh-btns{position:absolute;right:0;top:0;display:flex;gap:6px}
+.shb{width:28px;height:24px;padding:0;border-radius:8px;border:1.5px solid var(--ink);background:var(--paper);color:var(--text);font:inherit;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .sh-hdr{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
 #pt{margin:0 0 6px;font-size:19px;font-weight:700;flex:1}
 #addn{flex:none;width:36px;height:36px;padding:0;border-radius:11px;border:2px solid var(--ink);background:#e9d5ff;color:#101216;font:inherit;font-size:20px;font-weight:700;box-shadow:2px 2px 0 var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center}
@@ -81,6 +87,10 @@ h1{margin:0;font-size:18px;font-weight:700;letter-spacing:-.01em;white-space:now
   <div class="fab fr"><button class="pill zb" id="zo" aria-label="Уменьшить">−</button><button class="pill zb" id="zi" aria-label="Увеличить">+</button></div>
 </div>
 <div id="sheet">
+  <div id="shbar">
+    <span class="grip"></span>
+    <div class="sh-btns"><button class="shb" id="shup" type="button" title="Открыть вверх">▴</button><button class="shb" id="shdn" type="button" title="Опустить вниз">▾</button></div>
+  </div>
   <div class="sh-hdr"><p id="pt">Нажми на узел</p><button id="addn" title="Добавить свою заметку" hidden>+</button></div>
   <p id="pq">Выбирай билет и вопрос сверху. Крупные узлы — разделы ответа, мелкие — детали (с. по Струкову–Серову, 2015).</p>
   <p id="px" hidden></p>
@@ -748,6 +758,7 @@ function pick(n){
   n.el.classList.add('on');
   $('pt').textContent=n.t;$('pq').hidden=true;$('px').textContent=n.a;
   $('addn').hidden=false;$('nbox').hidden=true;
+  if(sheetMode==='min')setSheet('mid');
   reveal(!recall);
 }
 function add(cls,x,y,w,h,id,t,q,a,num){
@@ -894,6 +905,25 @@ $('rn').onclick=()=>{
   apply();
   setTimeout(()=>c.classList.remove('an'),400);
 };
+let sheetMode='mid';
+function setSheet(m){
+  sheetMode=m;
+  const sh=$('sheet');
+  sh.classList.toggle('min',m==='min');
+  sh.classList.toggle('max',m==='max');
+  if(m==='min')sh.scrollTop=0;
+}
+$('shup').onclick=e=>{e.stopPropagation();setSheet(sheetMode==='min'?'mid':'max')};
+$('shdn').onclick=e=>{e.stopPropagation();setSheet(sheetMode==='max'?'mid':'min')};
+let shY=null;
+$('shbar').addEventListener('pointerdown',e=>{if(e.target.closest('.shb'))return;shY=e.clientY;$('shbar').setPointerCapture(e.pointerId)});
+$('shbar').addEventListener('pointerup',e=>{
+  if(shY===null)return;
+  const dy=e.clientY-shY;shY=null;
+  if(dy>24)setSheet(sheetMode==='max'?'mid':'min');
+  else if(dy<-24)setSheet(sheetMode==='min'?'mid':'max');
+  else setSheet(sheetMode==='min'?'mid':'min');
+});
 addEventListener('resize',fit);
 renderBars();buildMap();
 </script>
