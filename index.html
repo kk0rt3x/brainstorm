@@ -753,10 +753,7 @@ function renderLanding(app) {
       <div class="hdr">
         <div style="display:flex;align-items:center;gap:12px">
           <img src="./logo.png" alt="Brainstorm" style="width:40px;height:40px;border-radius:10px;object-fit:cover;flex:none">
-          <div>
-            <h1>Brainstorm</h1>
-            <div class="mu">Выберите предмет</div>
-          </div>
+          <h1 style="margin:0">Brainstorm</h1>
         </div>
         <div style="display:flex;align-items:center;gap:8px;flex:none">
           ${(!user && sb) ? `<button style="width:auto;margin:0;padding:8px 14px;font-size:14px" onclick="toggleAuthForm()">Войти</button>` : ""}
