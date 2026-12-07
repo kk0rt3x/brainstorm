@@ -75,22 +75,6 @@ input{font:inherit;width:100%;padding:11px 12px;border-radius:10px;border:1px so
 .study-opt .n{flex:none;width:22px;height:22px;border-radius:6px;border:1.5px solid var(--bd);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--mu);margin-top:1px}
 .study-opt.right{border-color:var(--ok);background:var(--okbg);font-weight:600}
 .study-opt.right .n{background:var(--ok);border-color:var(--ok);color:var(--on)}
-/* Landing-only button styles matching roadmap-v4.html */
-body.landing{--ink:#101216;--sheet:#ffffff}
-@media(prefers-color-scheme:dark){body.landing:not([data-theme="light"]){--ink:#f2efe8;--sheet:#1d222b}}
-:root[data-theme="dark"] body.landing{--ink:#f2efe8;--sheet:#1d222b}
-body.landing button{border:2px solid var(--ink);border-radius:14px;box-shadow:2px 2px 0 var(--ink);font-weight:700;background:#ffd84d;color:#101216}
-body.landing button.s{background:var(--sheet);color:var(--tx);border:2px solid var(--ink)}
-body.landing button:active:not(:disabled){transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink)}
-body.landing .subj{border:2px solid var(--ink);border-radius:16px;box-shadow:3px 3px 0 var(--ink);color:#101216;background:#fff0a8}
-body.landing .subj.h0{background:#fff0a8}
-body.landing .subj.h1{background:#cfe2ff}
-body.landing .subj.h2{background:#c6f1de}
-body.landing .subj.h3{background:#ffd9cc}
-body.landing .subj small{color:rgba(16,18,22,.72)}
-body.landing .pill{background:var(--sheet);color:var(--tx);border:2px solid var(--ink);box-shadow:1px 1px 0 var(--ink)}
-body.landing .pill.done{background:#4fd1a1;color:#101216;border-color:var(--ink)}
-body.landing .arch-chk{border:2px solid var(--ink);border-radius:14px;background:var(--sheet);color:var(--tx);box-shadow:2px 2px 0 var(--ink)}
 </style>
 </head>
 <body>
@@ -631,7 +615,6 @@ function resetSubjectProgress() {
 
 function render() {
   const app = document.getElementById("app");
-  document.body.classList.toggle("landing", !currentSubject);
   if (!currentSubject) {
     renderLanding(app);
     return;
@@ -727,7 +710,7 @@ function getLandingItems() {
   return items;
 }
 
-function renderLandingItem(item, idx) {
+function renderLandingItem(item) {
   const archived = !!pageSettings[item.key];
   const chk = isAdmin
     ? `<label class="arch-chk" title="${archived ? "Убрать из архива" : "Отправить в архив"}">
@@ -736,7 +719,7 @@ function renderLandingItem(item, idx) {
       </label>`
     : "";
   return `<div class="subj-row">
-    <button class="subj h${idx % 4}" onclick="${item.action}">
+    <button class="subj" onclick="${item.action}">
       <div>
         <b>${esc(item.title)}</b>
         <small>${esc(item.subtitle)}</small>
@@ -756,7 +739,7 @@ function renderLanding(app) {
   const archivedItems = allItems.filter(it => !!pageSettings[it.key]);
 
   const activeHtml = activeItems.length > 0
-    ? activeItems.map((it, idx) => renderLandingItem(it, idx)).join("")
+    ? activeItems.map(renderLandingItem).join("")
     : `<div class="mu" style="margin-top:12px">Все страницы перенесены в архив</div>`;
 
   const archiveSection = (archivedItems.length > 0 || isAdmin)
@@ -765,7 +748,7 @@ function renderLanding(app) {
       </button>
       ${showArchive ? `<div class="arch-box">
         <div class="mu" style="margin-bottom:4px">Архивные разделы доступны всем пользователям</div>
-        ${archivedItems.length > 0 ? archivedItems.map((it, idx) => renderLandingItem(it, idx)).join("") : `<div class="mu" style="margin-top:8px">В архиве пока пусто</div>`}
+        ${archivedItems.length > 0 ? archivedItems.map(renderLandingItem).join("") : `<div class="mu" style="margin-top:8px">В архиве пока пусто</div>`}
       </div>` : ""}`
     : "";
 
