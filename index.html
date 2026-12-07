@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Brainstorm — Тесты и умное повторение</title>
+<link rel="icon" type="image/png" href="./favicon.png">
+<link rel="apple-touch-icon" href="./logo.png">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--bg:#f6f7f9;--card:#fff;--tx:#1b1f24;--mu:#667085;--ac:#2563eb;--ok:#16a34a;--okbg:#dcfce7;--bad:#dc2626;--badbg:#fee2e2;--mid:#d97706;--bd:#e3e6ea;--on:#fff}
@@ -83,7 +85,7 @@ body.landing{--lbg:#f3f5fa;--lsurf:#ffffff;--lsurf2:#f8fafd;--lbd:#e4e8f0;--ltx:
 body.landing .w{max-width:780px;padding:20px 18px 72px}
 .ln-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
 .ln-brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:-.02em;color:var(--ltx)}
-.ln-logo{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 6px 16px -4px rgba(37,99,235,.45);flex:none}
+.ln-logo{width:38px;height:38px;border-radius:11px;object-fit:cover;box-shadow:0 6px 16px -4px rgba(37,99,235,.35);flex:none;display:block}
 .ln-ver{font-size:11px;font-weight:600;padding:2px 7px;border-radius:999px;background:var(--lsurf);border:1px solid var(--lbd);color:var(--lmu)}
 .ln-nav-r{display:flex;align-items:center;gap:8px}
 .ln-btn{width:auto;margin:0;padding:8px 14px;border-radius:11px;font-size:13.5px;font-weight:600;background:var(--lsurf);color:var(--ltx);border:1px solid var(--lbd);box-shadow:0 2px 6px rgba(15,23,42,.04);transition:border-color .15s,background .15s,transform .12s}
@@ -899,7 +901,7 @@ function renderLanding(app) {
   app.innerHTML = `
     <nav class="ln-nav">
       <div class="ln-brand">
-        <div class="ln-logo">⚡</div>
+        <img class="ln-logo" src="./logo.png" alt="Brainstorm">
         <span>Brainstorm</span>
         <span class="ln-ver">v4.0</span>
       </div>
