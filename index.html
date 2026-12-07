@@ -77,67 +77,6 @@ input{font:inherit;width:100%;padding:11px 12px;border-radius:10px;border:1px so
 .study-opt .n{flex:none;width:22px;height:22px;border-radius:6px;border:1.5px solid var(--bd);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--mu);margin-top:1px}
 .study-opt.right{border-color:var(--ok);background:var(--okbg);font-weight:600}
 .study-opt.right .n{background:var(--ok);border-color:var(--ok);color:var(--on)}
-
-/* === Redesigned Main Page (scoped to body.landing) === */
-body.landing{--lbg:#f3f5fa;--lsurf:#ffffff;--lsurf2:#f8fafd;--lbd:#e4e8f0;--ltx:#0f172a;--lmu:#64748b;--lsh:0 10px 30px -12px rgba(15,23,42,.08);background-color:var(--lbg);background-image:radial-gradient(900px 420px at 50% -130px,rgba(37,99,235,.14),transparent 70%),radial-gradient(600px 320px at 85% -80px,rgba(139,92,246,.10),transparent 70%);background-repeat:no-repeat;color:var(--ltx)}
-@media(prefers-color-scheme:dark){body.landing:not([data-theme="light"]){--lbg:#0b0e14;--lsurf:#131822;--lsurf2:#181f2c;--lbd:#232c3d;--ltx:#f1f5f9;--lmu:#94a3b8;--lsh:0 16px 36px -12px rgba(0,0,0,.55);background-image:radial-gradient(900px 420px at 50% -130px,rgba(59,130,246,.18),transparent 70%),radial-gradient(600px 320px at 85% -80px,rgba(139,92,246,.14),transparent 70%)}}
-:root[data-theme="dark"] body.landing{--lbg:#0b0e14;--lsurf:#131822;--lsurf2:#181f2c;--lbd:#232c3d;--ltx:#f1f5f9;--lmu:#94a3b8;--lsh:0 16px 36px -12px rgba(0,0,0,.55);background-image:radial-gradient(900px 420px at 50% -130px,rgba(59,130,246,.18),transparent 70%),radial-gradient(600px 320px at 85% -80px,rgba(139,92,246,.14),transparent 70%)}
-body.landing .w{max-width:780px;padding:20px 18px 72px}
-.ln-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
-.ln-brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:-.02em;color:var(--ltx)}
-.ln-logo{width:38px;height:38px;border-radius:11px;object-fit:cover;box-shadow:0 6px 16px -4px rgba(37,99,235,.35);flex:none;display:block}
-.ln-ver{font-size:11px;font-weight:600;padding:2px 7px;border-radius:999px;background:var(--lsurf);border:1px solid var(--lbd);color:var(--lmu)}
-.ln-nav-r{display:flex;align-items:center;gap:8px}
-.ln-btn{width:auto;margin:0;padding:8px 14px;border-radius:11px;font-size:13.5px;font-weight:600;background:var(--lsurf);color:var(--ltx);border:1px solid var(--lbd);box-shadow:0 2px 6px rgba(15,23,42,.04);transition:border-color .15s,background .15s,transform .12s}
-.ln-btn:hover{border-color:var(--ac)}
-.ln-btn.pri{background:linear-gradient(135deg,#2563eb,#4f46e5);color:#fff;border-color:transparent;box-shadow:0 6px 16px -4px rgba(37,99,235,.45)}
-.ln-btn.ico-b{width:38px;height:38px;padding:0;display:flex;align-items:center;justify-content:center;font-size:17px}
-.ln-user-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 16px;margin-bottom:16px;background:var(--lsurf);border:1px solid var(--lbd);border-radius:16px;box-shadow:var(--lsh)}
-.ln-user-l{display:flex;align-items:center;gap:11px;min-width:0}
-.ln-ava{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#8b5cf6);color:#fff;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;flex:none;text-transform:uppercase}
-.ln-email{font-size:14px;font-weight:600;color:var(--ltx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ln-auth-card{background:var(--lsurf);border:1px solid var(--lbd);border-radius:20px;padding:20px;margin-bottom:18px;box-shadow:var(--lsh)}
-.ln-hero{background:var(--lsurf);border:1px solid var(--lbd);border-radius:22px;padding:22px;margin-bottom:22px;box-shadow:var(--lsh);position:relative;overflow:hidden}
-.ln-hero::before{content:"";position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(59,130,246,.12),transparent 70%);pointer-events:none}
-.ln-hero h1{font-size:24px;font-weight:800;letter-spacing:-.025em;margin:0 0 6px;color:var(--ltx)}
-.ln-hero-sub{color:var(--lmu);font-size:14.5px;margin:0 0 18px}
-.ln-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-@media(max-width:560px){.ln-stats{grid-template-columns:1fr}}
-.ln-stat{background:var(--lsurf2);border:1px solid var(--lbd);border-radius:15px;padding:13px 15px}
-.ln-stat-lbl{font-size:12px;font-weight:600;color:var(--lmu);text-transform:uppercase;letter-spacing:.04em}
-.ln-stat-val{font-size:22px;font-weight:800;letter-spacing:-.02em;margin-top:3px;color:var(--ltx);font-variant-numeric:tabular-nums}
-.ln-stat-sub{font-size:12.5px;color:var(--lmu);margin-top:2px}
-.ln-stat-bar{height:5px;border-radius:999px;background:var(--lbd);overflow:hidden;margin-top:8px}
-.ln-stat-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#2563eb,#7c3aed);transition:width .3s ease}
-.ln-sec-hdr{display:flex;align-items:center;justify-content:space-between;margin:0 2px 12px}
-.ln-sec-title{font-size:15px;font-weight:700;color:var(--ltx);letter-spacing:-.01em}
-.ln-sec-cnt{font-size:12.5px;color:var(--lmu);font-weight:500}
-.ln-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-@media(max-width:600px){.ln-grid{grid-template-columns:1fr}}
-.ln-card-wrap{display:flex;flex-direction:column;background:var(--lsurf);border:1px solid var(--lbd);border-radius:20px;box-shadow:var(--lsh);overflow:hidden;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
-.ln-card-wrap:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--mc,#2563eb) 50%,var(--lbd));box-shadow:0 16px 32px -12px color-mix(in srgb,var(--mc,#2563eb) 22%,rgba(15,23,42,.12))}
-.ln-card{margin:0;width:100%;flex:1;display:flex;flex-direction:column;align-items:stretch;text-align:left;padding:18px;background:transparent;color:var(--ltx);border:0;border-radius:0;font-weight:400}
-.ln-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:13px}
-.ln-ico{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:23px;background:color-mix(in srgb,var(--mc,#2563eb) 13%,transparent);border:1px solid color-mix(in srgb,var(--mc,#2563eb) 24%,transparent);flex:none}
-.ln-badges{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
-.ln-tag{font-size:11.5px;font-weight:600;padding:4px 9px;border-radius:999px;background:var(--lsurf2);border:1px solid var(--lbd);color:var(--lmu)}
-.ln-tag.due{background:color-mix(in srgb,var(--mid) 14%,transparent);border-color:color-mix(in srgb,var(--mid) 35%,transparent);color:var(--mid)}
-.ln-tag.done{background:var(--okbg);border-color:color-mix(in srgb,var(--ok) 35%,transparent);color:var(--ok)}
-.ln-card-title{font-size:17px;font-weight:700;letter-spacing:-.015em;color:var(--ltx);margin:0 0 5px}
-.ln-card-desc{font-size:13.5px;color:var(--lmu);line-height:1.4;margin:0 0 16px;flex:1}
-.ln-card-foot{margin-top:auto;padding-top:12px;border-top:1px solid var(--lbd);display:flex;align-items:center;justify-content:space-between;gap:10px}
-.ln-prog-wrap{flex:1;display:flex;align-items:center;gap:9px;min-width:0}
-.ln-prog{flex:1;height:6px;border-radius:999px;background:var(--lbd);overflow:hidden}
-.ln-prog i{display:block;height:100%;border-radius:999px;background:var(--mc,#2563eb)}
-.ln-prog-txt{font-size:12.5px;font-weight:700;color:var(--ltx);font-variant-numeric:tabular-nums;flex:none}
-.ln-open{font-size:13px;font-weight:700;color:var(--mc,#2563eb);display:inline-flex;align-items:center;gap:4px;flex:none}
-.ln-adm-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 18px;background:var(--lsurf2);border-top:1px solid var(--lbd);font-size:12px;color:var(--lmu);cursor:pointer;user-select:none}
-.ln-adm-foot span.chk-lbl{display:inline-flex;align-items:center;gap:6px;font-weight:600;color:var(--ltx)}
-.ln-adm-foot input{width:16px;height:16px;margin:0;accent-color:var(--ac);cursor:pointer}
-.ln-arch-wrap{margin-top:24px}
-.ln-arch-btn{margin:0;width:100%;display:flex;align-items:center;justify-content:space-between;padding:13px 18px;border-radius:16px;background:var(--lsurf);border:1px solid var(--lbd);color:var(--ltx);font-size:14px;font-weight:600;box-shadow:var(--lsh);transition:border-color .15s}
-.ln-arch-btn:hover{border-color:var(--ac)}
-.ln-arch-body{margin-top:14px;padding:16px;border-radius:20px;background:color-mix(in srgb,var(--lsurf) 65%,transparent);border:1px dashed var(--lbd)}
 </style>
 </head>
 <body>
@@ -678,7 +617,6 @@ function resetSubjectProgress() {
 
 function render() {
   const app = document.getElementById("app");
-  document.body.classList.toggle("landing", !currentSubject);
   if (!currentSubject) {
     renderLanding(app);
     return;
@@ -737,127 +675,60 @@ function renderAuthCard() {
 }
 
 function getLandingItems() {
-  const colors = { patan: "#3b82f6", micro: "#10b981" };
   const items = ["patan", "micro"].map(id => {
     const s = SUBJECTS[id];
     const known = countKnown(id);
     const total = s.q.length;
     const pct = Math.round((known / total) * 100);
     const due = getDueIds(id).length;
+    const subTxt = `${total} вопросов · Знаю ${pct}%` + (due > 0 ? ` · к повторению: ${due}` : "");
     return {
       key: id,
-      icon: s.icon,
-      title: s.name,
-      desc: `${s.blocks.length} блока · ${total} вопросов`,
-      color: colors[id] || "#3b82f6",
+      title: `${s.icon} ${s.name}`,
+      subtitle: subTxt,
       pill: `${known} / ${total}`,
       pillDone: known === total,
-      pct,
-      due,
-      cta: "Открыть",
       action: `selectSubject('${id}')`
     };
   });
   items.push(
     {
       key: "roadmap-v4",
-      icon: "🌿",
-      title: "Фотосинтез",
-      desc: "Карта темы · 4 блока",
-      color: "#16a34a",
+      title: "🗺️ Карта темы: Фотосинтез",
+      subtitle: "Интерактивная карта знаний · 4 блока · запоминание по узлам",
       pill: "Карта",
       pillDone: false,
-      pct: null,
-      due: 0,
-      cta: "Открыть",
       action: "location.href='./roadmap-v4.html'"
     },
     {
       key: "patan-test-v18",
-      icon: "🧠",
-      title: "Патанатомия — зачёт",
-      desc: "160 вопросов · уровни и мнемоника",
-      color: "#8b5cf6",
+      title: "🧠 Патанатомия — зачёт",
+      subtitle: "160 вопросов · тренажёр с уровнями и мнемоникой",
       pill: "160 вопр.",
       pillDone: false,
-      pct: null,
-      due: 0,
-      cta: "Открыть",
       action: "location.href='./patan-test-v18.html'"
     }
   );
   return items;
 }
 
-function renderLandingAuth() {
-  if (!sb) return "";
-  if (user) {
-    const initial = (user.email || "?").charAt(0);
-    return `<div class="ln-user-bar">
-      <div class="ln-user-l">
-        <div class="ln-ava">${esc(initial)}</div>
-        <div style="min-width:0">
-          <div class="ln-email">${esc(user.email)}${isAdmin ? `<span class="badge-adm">Админ</span>` : ""}</div>
-          <div class="mu" id="syncBadge" style="font-size:12px"></div>
-        </div>
-      </div>
-      <button class="ln-btn" onclick="doLogout()">Выйти</button>
-    </div>`;
-  }
-  if (!showAuthForm) return "";
-  return `<div class="ln-auth-card">
-    <div class="hdr" style="margin-bottom:6px">
-      <b style="font-size:16px">Вход и облачная синхронизация</b>
-      <button class="ln-btn ico-b" style="width:32px;height:32px;font-size:14px" onclick="toggleAuthForm()">✕</button>
-    </div>
-    <div class="mu" style="margin-bottom:4px">Сохраняйте прогресс тестов между телефоном и компьютером</div>
-    <input id="authEmail" type="email" placeholder="Email" autocomplete="email">
-    <input id="authPass" type="password" placeholder="Пароль (от 6 символов)" autocomplete="current-password">
-    ${authErr ? `<div class="err">${esc(authErr)}</div>` : ""}
-    ${authMsg ? `<div class="okmsg">${esc(authMsg)}</div>` : ""}
-    <div class="row" style="margin-top:10px">
-      <button style="margin-top:0" onclick="doAuth('login')" ${authBusy ? "disabled" : ""}>Войти</button>
-      <button class="s" style="margin-top:0" onclick="doAuth('signup')" ${authBusy ? "disabled" : ""}>Регистрация</button>
-    </div>
-  </div>`;
-}
-
 function renderLandingItem(item) {
   const archived = !!pageSettings[item.key];
-  const dueBadge = item.due > 0
-    ? `<span class="ln-tag due">⏰ Повторить: ${item.due}</span>`
-    : "";
-  const countBadge = `<span class="ln-tag ${item.pillDone ? "done" : ""}">${esc(item.pill)}</span>`;
-
-  const footerInner = item.pct !== null
-    ? `<div class="ln-prog-wrap">
-        <div class="ln-prog"><i style="width:${item.pct}%"></i></div>
-        <span class="ln-prog-txt">${item.pct}%</span>
-      </div>
-      <span class="ln-open">${esc(item.cta)} →</span>`
-    : `<span class="ln-open">${esc(item.cta)} →</span>`;
-
-  const admFoot = isAdmin
-    ? `<label class="ln-adm-foot" title="${archived ? "Вернуть на главную" : "Перенести в архив"}">
-        <span>Видимость раздела</span>
-        <span class="chk-lbl">
-          <input type="checkbox" ${archived ? "checked" : ""} onchange="toggleArchivePage('${item.key}', this.checked)">
-          ${archived ? "В архиве" : "В архив"}
-        </span>
+  const chk = isAdmin
+    ? `<label class="arch-chk" title="${archived ? "Убрать из архива" : "Отправить в архив"}">
+        <input type="checkbox" ${archived ? "checked" : ""} onchange="toggleArchivePage('${item.key}', this.checked)">
+        <span>${archived ? "В архиве" : "В архив"}</span>
       </label>`
     : "";
-
-  return `<div class="ln-card-wrap" style="--mc:${item.color}">
-    <button class="ln-card" onclick="${item.action}">
-      <div class="ln-card-top">
-        <div class="ln-ico">${item.icon}</div>
-        <div class="ln-badges">${dueBadge}${countBadge}</div>
+  return `<div class="subj-row">
+    <button class="subj" onclick="${item.action}">
+      <div>
+        <b>${esc(item.title)}</b>
+        <small>${esc(item.subtitle)}</small>
       </div>
-      <div class="ln-card-title">${esc(item.title)}</div>
-      <div class="ln-card-desc">${esc(item.desc)}</div>
-      <div class="ln-card-foot">${footerInner}</div>
+      <span class="pill ${item.pillDone ? "done" : ""}">${esc(item.pill)}</span>
     </button>
-    ${admFoot}
+    ${chk}
   </div>`;
 }
 
@@ -869,57 +740,36 @@ function renderLanding(app) {
   const activeItems = allItems.filter(it => !pageSettings[it.key]);
   const archivedItems = allItems.filter(it => !!pageSettings[it.key]);
 
-  const totalQ = SUBJECTS.patan.q.length + SUBJECTS.micro.q.length;
-  const totalKnown = countKnown("patan") + countKnown("micro");
-  const overallPct = totalQ ? Math.round((totalKnown / totalQ) * 100) : 0;
-  const totalDue = getDueIds("patan").length + getDueIds("micro").length;
-
   const activeHtml = activeItems.length > 0
-    ? `<div class="ln-grid">${activeItems.map(renderLandingItem).join("")}</div>`
-    : `<div class="c" style="text-align:center;color:var(--lmu)">Все разделы сейчас находятся в архиве</div>`;
+    ? activeItems.map(renderLandingItem).join("")
+    : `<div class="mu" style="margin-top:12px">Все страницы перенесены в архив</div>`;
 
   const archiveSection = (archivedItems.length > 0 || isAdmin)
-    ? `<div class="ln-arch-wrap">
-        <button class="ln-arch-btn" onclick="toggleArchiveView()">
-          <span>📦 Архив (${archivedItems.length})</span>
-          <span style="color:var(--lmu);font-size:13px">${showArchive ? "▲" : "▼"}</span>
-        </button>
-        ${showArchive ? `<div class="ln-arch-body">
-          ${archivedItems.length > 0
-            ? `<div class="ln-grid">${archivedItems.map(renderLandingItem).join("")}</div>`
-            : `<div class="mu" style="font-size:13.5px">Пусто</div>`}
-        </div>` : ""}
-      </div>`
-    : "";
-
-  const authBtn = (!user && sb)
-    ? `<button class="ln-btn ${showAuthForm ? "" : "pri"}" onclick="toggleAuthForm()">${showAuthForm ? "Закрыть" : "Войти"}</button>`
+    ? `<button class="s" style="margin-top:14px" onclick="toggleArchiveView()">
+        📦 Архив (${archivedItems.length}) ${showArchive ? "▲" : "▼"}
+      </button>
+      ${showArchive ? `<div class="arch-box">
+        <div class="mu" style="margin-bottom:4px">Архивные разделы доступны всем пользователям</div>
+        ${archivedItems.length > 0 ? archivedItems.map(renderLandingItem).join("") : `<div class="mu" style="margin-top:8px">В архиве пока пусто</div>`}
+      </div>` : ""}`
     : "";
 
   app.innerHTML = `
-    <nav class="ln-nav">
-      <div class="ln-brand">
-        <img class="ln-logo" src="./logo.png" alt="Brainstorm">
-        <span>Brainstorm</span>
+    ${renderAuthCard()}
+    <div class="c">
+      <div class="hdr">
+        <div style="display:flex;align-items:center;gap:12px">
+          <img src="./logo.png" alt="Brainstorm" style="width:40px;height:40px;border-radius:10px;object-fit:cover;flex:none">
+          <div>
+            <h1>Brainstorm</h1>
+            <div class="mu">Выберите предмет</div>
+          </div>
+        </div>
+        <button class="s ico" onclick="toggleTheme()" title="Сменить тему">${isDark ? "☀️" : "🌙"}</button>
       </div>
-      <div class="ln-nav-r">
-        ${authBtn}
-        <button class="ln-btn ico-b" onclick="toggleTheme()" title="Сменить тему">${isDark ? "☀️" : "🌙"}</button>
-      </div>
-    </nav>
-
-    ${renderLandingAuth()}
-
-    <section class="ln-hero" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:18px 20px">
-      <h1 style="margin:0">Выберите предмет</h1>
-      <div class="ln-stat" style="padding:10px 14px;display:flex;align-items:center;gap:10px">
-        <span class="ln-stat-lbl" style="margin:0">К повторению</span>
-        <span class="ln-stat-val" style="margin:0;font-size:20px;color:${totalDue > 0 ? "var(--mid)" : "var(--ok)"}">${totalDue}</span>
-      </div>
-    </section>
-
-    ${activeHtml}
-    ${archiveSection}
+      ${activeHtml}
+      ${archiveSection}
+    </div>
   `;
   updateSyncBadge();
 }
