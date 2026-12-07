@@ -11,7 +11,9 @@
 [hidden]{display:none!important}
 html,body{height:100%;margin:0}
 body{display:flex;flex-direction:column;height:100dvh;background:var(--paper);color:var(--text);font-family:ui-rounded,"SF Pro Rounded","Nunito","Varela Round","Trebuchet MS",system-ui,sans-serif;font-size:16px;line-height:1.45;overflow:hidden;overscroll-behavior:none}
-header{display:flex;align-items:baseline;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) 16px 6px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 16px 6px}
+.hl{display:flex;align-items:center;gap:10px}
+.back{display:inline-flex;align-items:center;padding:6px 12px;border-radius:12px;border:2px solid var(--ink);background:var(--sheet);color:var(--text);text-decoration:none;font-size:14px;font-weight:700;box-shadow:2px 2px 0 var(--ink)}
 h1{margin:0;font-size:22px;font-weight:700;letter-spacing:-.01em}
 #pn{font-size:14px;color:var(--muted)}
 #tr{height:5px;margin:0 16px 8px;background:var(--grid);border-radius:3px;overflow:hidden}
@@ -49,7 +51,7 @@ h1{margin:0;font-size:22px;font-weight:700;letter-spacing:-.01em}
 </style>
 </head>
 <body>
-<header><h1>Фотосинтез</h1><span id="pn"></span></header>
+<header><div class="hl"><a class="back" href="./index.html">← Назад</a><h1>Фотосинтез</h1></div><span id="pn"></span></header>
 <div id="tr"><div id="fl"></div></div>
 <div id="stage">
 <div id="c"><svg id="l"></svg></div>
