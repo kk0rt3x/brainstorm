@@ -16,7 +16,6 @@ body{display:flex;flex-direction:column;height:100dvh;background:var(--paper);co
 header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 16px 6px}
 .hl{display:flex;align-items:center;gap:10px;min-width:0}
 .back{display:inline-flex;align-items:center;justify-content:center;min-width:38px;height:36px;padding:0 10px;border-radius:12px;border:2px solid var(--ink);background:var(--sheet);color:var(--text);text-decoration:none;font-size:18px;font-weight:700;box-shadow:2px 2px 0 var(--ink);flex:none}
-#qfull{margin:2px 16px 6px;padding:8px 12px;border-radius:12px;border:2px solid var(--ink);background:var(--sheet);font-size:13.5px;font-weight:600;line-height:1.35;box-shadow:2px 2px 0 var(--ink);flex:none}
 h1{margin:0;font-size:18px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #pn{font-size:13px;color:var(--muted);flex:none;font-weight:600}
 .navstrip{display:flex;gap:6px;padding:4px 16px 6px;overflow-x:auto;scrollbar-width:none;flex:none}
@@ -36,6 +35,7 @@ h1{margin:0;font-size:18px;font-weight:700;letter-spacing:-.01em;white-space:now
 .nd{position:absolute;display:flex;align-items:center;text-align:left;border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);font:inherit;color:#101216;line-height:1.18;padding:6px 10px;cursor:pointer;touch-action:none;word-break:break-word}
 .mn{border-radius:16px;background:var(--f);font-size:14px;font-weight:700;padding-left:16px}
 .br{border-radius:12px;background:var(--l);font-size:12.5px;font-weight:600}
+.qn{border-radius:16px;background:var(--sheet);color:var(--text);font-size:13px;font-weight:700;padding:10px 14px;line-height:1.35;cursor:default}
 .nd.on{outline:3px solid var(--ring);outline-offset:3px}
 .nd:focus-visible{outline:3px solid var(--ring);outline-offset:3px}
 .nd::after{content:"";position:absolute;top:-8px;right:-8px;width:16px;height:16px;border-radius:50%;background:transparent;border:2px solid transparent}
@@ -66,7 +66,6 @@ h1{margin:0;font-size:18px;font-weight:700;letter-spacing:-.01em;white-space:now
 </header>
 <div class="navstrip" id="tbar"></div>
 <div class="navstrip" id="qbar" style="padding-top:0"></div>
-<div id="qfull"></div>
 <div id="tr"><div id="fl"></div></div>
 <div id="stage">
   <div id="c"><svg id="l"></svg></div>
@@ -470,11 +469,16 @@ function buildMap(){
   cur=null;nodes=[];edges=[];
   c.innerHTML='<svg id="l"></svg>';
   const qObj=TICKETS[ti].questions[qi],S=qObj.nodes,prefix='t'+TICKETS[ti].num+'_q'+qi+'_';
-  $('qfull').textContent=qObj.full;
   $('pt').textContent=qObj.title;
   $('pq').textContent=qObj.full;
   $('px').hidden=true;$('sh').hidden=true;$('ok').hidden=true;$('no').hidden=true;
-  let Y=28,prev=null;
+  const qEl=document.createElement('div');
+  qEl.className='nd qn';
+  qEl.textContent=qObj.full;
+  qEl.style.cssText='left:16px;top:16px;width:358px';
+  c.appendChild(qEl);
+  const qh=qEl.offsetHeight||64;
+  let Y=16+qh+34,prev={x:16,y:16,w:358,h:qh};
   S.forEach((s,i)=>{
     const col='h'+(i%4),n=s.b.length,total=n?n*56+(n-1)*12:76,H=Math.max(total,76);
     const m=add('mn '+col,16,Y+(H-76)/2,154,76,prefix+'s'+i,s.t,s.q,s.d,i+1);
@@ -520,10 +524,7 @@ stage.addEventListener('pointermove',e=>{
     const dx=e.clientX-g.x,dy=e.clientY-g.y;
     if(!g.moved&&Math.hypot(dx,dy)>8)g.moved=true;
     if(!g.moved)return;
-    if(g.n){
-      g.n.x=g.nx+dx/v.z;g.n.y=g.ny+dy/v.z;
-      g.n.el.style.left=g.n.x+'px';g.n.el.style.top=g.n.y+'px';draw();
-    }else{v.x=g.vx+dx;v.y=g.vy+dy;apply()}
+    v.x=g.vx+dx;v.y=g.vy+dy;apply();
   }
 });
 function end(e){
