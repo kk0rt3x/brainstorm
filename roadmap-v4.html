@@ -41,6 +41,7 @@ h1{margin:0;font-size:18px;font-weight:700;letter-spacing:-.01em;white-space:now
 .nd::after{content:"";position:absolute;top:-8px;right:-8px;width:16px;height:16px;border-radius:50%;background:transparent;border:2px solid transparent}
 .nd.k1::after{background:var(--ok);border-color:var(--ink)}
 .nd.k2::after{background:var(--bad);border-color:var(--ink)}
+.nd.hasn::before{content:"✎";position:absolute;right:-8px;bottom:-8px;width:22px;height:22px;border-radius:50%;background:#8b5cf6;color:#fff;border:2px solid var(--ink);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
 .nb{position:absolute;left:-10px;top:-10px;width:24px;height:24px;border-radius:50%;background:var(--paper);color:var(--text);border:2px solid var(--ink);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
 .h0{--f:#ffd84d;--l:#fff0a8}.h1{--f:#6aa3ff;--l:#cfe2ff}.h2{--f:#4fd1a1;--l:#c6f1de}.h3{--f:#ff8a6b;--l:#ffd9cc}
 .fab{position:absolute;bottom:12px;display:flex;gap:8px}
@@ -50,9 +51,16 @@ h1{margin:0;font-size:18px;font-weight:700;letter-spacing:-.01em;white-space:now
 @media (prefers-color-scheme:dark){.pill[aria-pressed=true]{color:#101216}}
 .zb{width:42px;padding:0;font-size:20px}
 #sheet{background:var(--sheet);border-top:2px solid var(--ink);border-radius:20px 20px 0 0;padding:14px 16px calc(14px + env(safe-area-inset-bottom));min-height:156px;max-height:52dvh;overflow-y:auto;flex:none}
-#pt{margin:0 0 6px;font-size:19px;font-weight:700}
+.sh-hdr{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+#pt{margin:0 0 6px;font-size:19px;font-weight:700;flex:1}
+#addn{flex:none;width:36px;height:36px;padding:0;border-radius:11px;border:2px solid var(--ink);background:#e9d5ff;color:#101216;font:inherit;font-size:20px;font-weight:700;box-shadow:2px 2px 0 var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center}
 #pq{margin:0 0 10px;font-size:15.5px;color:var(--muted)}
 #px{margin:0 0 14px;font-size:17px;line-height:1.55;white-space:pre-line}
+#pnote{margin:0 0 14px;padding:11px 14px;border-radius:14px;border:2px solid var(--ink);border-left:6px solid #8b5cf6;background:#f3e8ff;color:#101216;font-size:16.5px;line-height:1.5;white-space:pre-line}
+@media (prefers-color-scheme:dark){#pnote{background:#2d1f47;color:#f2efe8;border-left-color:#a78bfa}}
+#nbox{margin:0 0 14px;padding:12px;border-radius:14px;border:2px solid var(--ink);background:var(--paper)}
+#nta{width:100%;min-height:96px;padding:10px;border-radius:10px;border:2px solid var(--ink);background:var(--sheet);color:var(--text);font:inherit;font-size:15.5px;line-height:1.45;resize:vertical;margin-bottom:10px}
+#nsv{background:#4fd1a1}#ndl{background:#ff8a6b}#ncn{background:var(--sheet);color:var(--text)}
 .row{display:flex;gap:10px}
 .big{flex:1;min-height:44px;border-radius:14px;border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);font:inherit;font-size:15px;font-weight:700;color:#101216;cursor:pointer}
 #sh{background:#ffd84d}#ok{background:#4fd1a1}#no{background:#ff8a6b}
@@ -73,9 +81,14 @@ h1{margin:0;font-size:18px;font-weight:700;letter-spacing:-.01em;white-space:now
   <div class="fab fr"><button class="pill zb" id="zo" aria-label="Уменьшить">−</button><button class="pill zb" id="zi" aria-label="Увеличить">+</button></div>
 </div>
 <div id="sheet">
-  <p id="pt">Нажми на узел</p>
+  <div class="sh-hdr"><p id="pt">Нажми на узел</p><button id="addn" title="Добавить свою заметку" hidden>+</button></div>
   <p id="pq">Выбирай билет и вопрос сверху. Крупные узлы — разделы ответа, мелкие — детали (с. по Струкову–Серову, 2015).</p>
   <p id="px" hidden></p>
+  <div id="pnote" hidden></div>
+  <div id="nbox" hidden>
+    <textarea id="nta" placeholder="Вставь или напиши своё пояснение к этому блоку..."></textarea>
+    <div class="row"><button class="big" id="nsv">Сохранить</button><button class="big" id="ndl" hidden>Удалить</button><button class="big" id="ncn">Отмена</button></div>
+  </div>
   <div class="row"><button class="big" id="sh" hidden>Показать ответ</button><button class="big" id="ok" hidden>Знаю</button><button class="big" id="no" hidden>Повторить</button></div>
 </div>
 <script>
@@ -674,11 +687,13 @@ const TICKETS=[
   }
 ];
 
-const $=id=>document.getElementById(id),stage=$('stage'),c=$('c'),KEY='patan-exam-map-v1';
+const $=id=>document.getElementById(id),stage=$('stage'),c=$('c'),KEY='patan-exam-map-v1',NKEY='patan-exam-notes-v1';
 const DEFS='<defs><marker id="a" viewBox="0 0 10 10" markerWidth="6" markerHeight="6" refX="9" refY="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink);stroke:none"/></marker></defs>';
-let st={},v={x:0,y:0,z:1},cur=null,recall=true,nodes=[],edges=[],ti=0,qi=0;
+let st={},notes={},v={x:0,y:0,z:1},cur=null,recall=true,nodes=[],edges=[],ti=0,qi=0;
 try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+try{notes=JSON.parse(localStorage.getItem(NKEY))||{}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const saveNotes=()=>{try{localStorage.setItem(NKEY,JSON.stringify(notes))}catch(e){}};
 const clamp=(a,lo,hi)=>Math.min(hi,Math.max(lo,a));
 function apply(){
   c.style.transform='translate('+v.x+'px,'+v.y+'px) scale('+v.z+')';
@@ -711,16 +726,28 @@ function draw(){
 }
 function paint(){
   let k=0;
-  nodes.forEach(n=>{n.el.classList.toggle('k1',st[n.id]===1);n.el.classList.toggle('k2',st[n.id]===2);if(st[n.id]===1)k++});
+  nodes.forEach(n=>{
+    n.el.classList.toggle('k1',st[n.id]===1);
+    n.el.classList.toggle('k2',st[n.id]===2);
+    n.el.classList.toggle('hasn',!!notes[n.id]);
+    if(st[n.id]===1)k++;
+  });
   $('pn').textContent=k+' из '+nodes.length;
   $('fl').style.width=(nodes.length?Math.round(k/nodes.length*100):0)+'%';
 }
-function reveal(on){$('px').hidden=!on;$('sh').hidden=on;$('ok').hidden=!on;$('no').hidden=!on}
+function syncNoteView(on){
+  const txt=cur?notes[cur.id]:'';
+  $('pnote').textContent=txt?('📝 Моя заметка:\n'+txt):'';
+  $('pnote').hidden=!(on&&txt);
+  $('addn').textContent=txt?'✎':'+';
+}
+function reveal(on){$('px').hidden=!on;syncNoteView(on);$('sh').hidden=on;$('ok').hidden=!on;$('no').hidden=!on}
 function pick(n){
   cur=n;
   nodes.forEach(m=>m.el.classList.remove('on'));
   n.el.classList.add('on');
   $('pt').textContent=n.t;$('pq').hidden=true;$('px').textContent=n.a;
+  $('addn').hidden=false;$('nbox').hidden=true;
   reveal(!recall);
 }
 function add(cls,x,y,w,h,id,t,q,a,num){
@@ -743,7 +770,8 @@ function buildMap(){
   $('pt').textContent=qObj.title;
   $('pq').hidden=false;
   $('pq').textContent=qObj.full;
-  $('px').hidden=true;$('sh').hidden=true;$('ok').hidden=true;$('no').hidden=true;
+  $('px').hidden=true;$('pnote').hidden=true;$('nbox').hidden=true;$('addn').hidden=true;
+  $('sh').hidden=true;$('ok').hidden=true;$('no').hidden=true;
   const qEl=document.createElement('div');
   qEl.className='nd qn';
   qEl.textContent=qObj.full;
@@ -826,6 +854,35 @@ $('rm').onclick=e=>{recall=!recall;e.currentTarget.setAttribute('aria-pressed',S
 $('sh').onclick=()=>reveal(true);
 $('ok').onclick=()=>{if(cur){st[cur.id]=1;save();paint()}};
 $('no').onclick=()=>{if(cur){st[cur.id]=2;save();paint()}};
+$('addn').onclick=()=>{
+  if(!cur)return;
+  const open=$('nbox').hidden;
+  $('nbox').hidden=!open;
+  if(open){
+    $('nta').value=notes[cur.id]||'';
+    $('ndl').hidden=!notes[cur.id];
+    $('nta').focus();
+  }
+};
+$('nsv').onclick=()=>{
+  if(!cur)return;
+  const val=$('nta').value.trim();
+  if(val)notes[cur.id]=val;
+  else delete notes[cur.id];
+  saveNotes();
+  $('nbox').hidden=true;
+  paint();
+  syncNoteView(!$('px').hidden);
+};
+$('ndl').onclick=()=>{
+  if(!cur)return;
+  delete notes[cur.id];
+  saveNotes();
+  $('nbox').hidden=true;
+  paint();
+  syncNoteView(!$('px').hidden);
+};
+$('ncn').onclick=()=>{$('nbox').hidden=true};
 $('rn').onclick=()=>{
   const left=nodes.filter(n=>st[n.id]!==1&&n!==cur);
   if(!left.length){$('pt').textContent='Всё отмечено как выученное';$('pq').textContent='Нажми «Повторить» на узлах, которые хочешь пройти ещё раз.';reveal(false);$('sh').hidden=true;return}
