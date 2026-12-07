@@ -13,12 +13,13 @@
 [hidden]{display:none!important}
 html,body{height:100%;margin:0}
 body{display:flex;flex-direction:column;height:100dvh;background:var(--paper);color:var(--text);font-family:ui-rounded,"SF Pro Rounded","Nunito","Varela Round","Trebuchet MS",system-ui,sans-serif;font-size:16px;line-height:1.45;overflow:hidden;overscroll-behavior:none}
-header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 16px 6px}
+header{display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 16px 6px}
 .hl{display:flex;align-items:center;gap:10px;min-width:0}
 .back{display:inline-flex;align-items:center;justify-content:center;min-width:38px;height:36px;padding:0 10px;border-radius:12px;border:2px solid var(--ink);background:var(--sheet);color:var(--text);text-decoration:none;font-size:18px;font-weight:700;box-shadow:2px 2px 0 var(--ink);flex:none}
 h1{margin:0;font-size:18px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #pn{font-size:13px;color:var(--muted);flex:none;font-weight:600}
 .navstrip{display:flex;gap:6px;padding:4px 16px 6px;overflow-x:auto;scrollbar-width:none;flex:none}
+#tbar{flex:1;min-width:0;padding:2px 0}
 .navstrip::-webkit-scrollbar{display:none}
 .chip{flex:none;padding:6px 12px;border-radius:12px;border:2px solid var(--ink);background:var(--sheet);color:var(--text);font:inherit;font-size:13px;font-weight:700;box-shadow:2px 2px 0 var(--ink);cursor:pointer;white-space:nowrap}
 .chip[aria-selected=true]{background:#ffd84d;color:#101216}
@@ -76,10 +77,10 @@ h1{margin:0;font-size:18px;font-weight:700;letter-spacing:-.01em;white-space:now
 <body>
 <header>
   <a class="back" href="./index.html" aria-label="Назад">&lt;</a>
+  <div class="navstrip" id="tbar"></div>
   <span id="pn"></span>
 </header>
-<div class="navstrip" id="tbar"></div>
-<div class="navstrip" id="qbar" style="padding-top:0"></div>
+<div class="navstrip" id="qbar"></div>
 <div id="tr"><div id="fl"></div></div>
 <div id="stage">
   <div id="c"><svg id="l"></svg></div>
