@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Карта темы: фотосинтез</title>
+<style>
+:root{--paper:#fbfaf5;--grid:#d6e3f1;--ink:#101216;--text:#101216;--muted:#5d6470;--sheet:#ffffff;--ring:#5b3df5;--ok:#1fa968;--bad:#ef5a3c;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--paper:#14171d;--grid:#232b38;--ink:#f2efe8;--text:#f2efe8;--muted:#9aa3b2;--sheet:#1d222b;--ring:#ffd84d;color-scheme:dark}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;height:100dvh;background:var(--paper);color:var(--text);font-family:ui-rounded,"SF Pro Rounded","Nunito","Varela Round","Trebuchet MS",system-ui,sans-serif;font-size:16px;line-height:1.45;overflow:hidden;overscroll-behavior:none}
+header{display:flex;align-items:baseline;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) 16px 6px}
+h1{margin:0;font-size:22px;font-weight:700;letter-spacing:-.01em}
+#pn{font-size:14px;color:var(--muted)}
+#tr{height:5px;margin:0 16px 8px;background:var(--grid);border-radius:3px;overflow:hidden}
+#fl{height:100%;width:0;background:var(--ok);transition:width .25s}
+#stage{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+#c{position:absolute;left:0;top:0;width:380px;height:900px;transform-origin:0 0}
+#c.an{transition:transform .35s ease}
+#l{position:absolute;left:0;top:0;width:380px;height:900px;overflow:visible;pointer-events:none}
+#l path{fill:none;stroke:var(--ink);stroke-width:2}
+#l path.sp{stroke-width:3}
+.nd{position:absolute;display:flex;align-items:center;text-align:left;border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);font:inherit;color:#101216;line-height:1.2;padding:0 12px;cursor:pointer;touch-action:none}
+.mn{border-radius:16px;background:var(--f);font-size:16px;font-weight:700;padding-left:16px}
+.br{border-radius:12px;background:var(--l);font-size:14px;font-weight:600}
+.nd.on{outline:3px solid var(--ring);outline-offset:3px}
+.nd:focus-visible{outline:3px solid var(--ring);outline-offset:3px}
+.nd::after{content:"";position:absolute;top:-8px;right:-8px;width:16px;height:16px;border-radius:50%;background:transparent;border:2px solid transparent}
+.nd.k1::after{background:var(--ok);border-color:var(--ink)}
+.nd.k2::after{background:var(--bad);border-color:var(--ink)}
+.nb{position:absolute;left:-10px;top:-10px;width:26px;height:26px;border-radius:50%;background:var(--paper);color:var(--text);border:2px solid var(--ink);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.h0{--f:#ffd84d;--l:#fff0a8}.h1{--f:#6aa3ff;--l:#cfe2ff}.h2{--f:#4fd1a1;--l:#c6f1de}.h3{--f:#ff8a6b;--l:#ffd9cc}
+.fab{position:absolute;bottom:12px;display:flex;gap:8px}
+.fl{left:12px}.fr{right:12px}
+.pill{min-height:44px;padding:0 16px;border-radius:22px;border:2px solid var(--ink);background:var(--sheet);color:var(--text);font:inherit;font-size:15px;font-weight:600;box-shadow:2px 2px 0 var(--ink);cursor:pointer}
+.pill[aria-pressed=true]{background:var(--ring);color:#fff;border-color:var(--ink)}
+@media (prefers-color-scheme:dark){.pill[aria-pressed=true]{color:#101216}}
+.zb{width:44px;padding:0;font-size:22px}
+#sheet{background:var(--sheet);border-top:2px solid var(--ink);border-radius:20px 20px 0 0;padding:14px 16px calc(14px + env(safe-area-inset-bottom));min-height:176px}
+#pt{margin:0 0 4px;font-size:18px;font-weight:700}
+#pq{margin:0 0 10px;font-size:15px;color:var(--muted)}
+#px{margin:0 0 12px;font-size:16px}
+.row{display:flex;gap:10px}
+.big{flex:1;min-height:48px;border-radius:14px;border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);font:inherit;font-size:16px;font-weight:700;color:#101216;cursor:pointer}
+#sh{background:#ffd84d}#ok{background:#4fd1a1}#no{background:#ff8a6b}
+.pill:focus-visible,.big:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
+</style>
+</head>
+<body>
+<header><h1>Фотосинтез</h1><span id="pn"></span></header>
+<div id="tr"><div id="fl"></div></div>
+<div id="stage">
+<div id="c"><svg id="l"></svg></div>
+<div class="fab fl"><button class="pill" id="rm" aria-pressed="true">Вспоминать</button><button class="pill" id="rn">Случайный</button></div>
+<div class="fab fr"><button class="pill zb" id="zo" aria-label="Уменьшить">−</button><button class="pill zb" id="zi" aria-label="Увеличить">+</button></div>
+</div>
+<div id="sheet">
+<p id="pt">Нажми на узел</p>
+<p id="pq">Щипком меняй масштаб, узлы можно двигать. Крупные — скелет темы, мелкие крепятся к ним.</p>
+<p id="px" hidden></p>
+<div class="row"><button class="big" id="sh" hidden>Показать ответ</button><button class="big" id="ok" hidden>Знаю</button><button class="big" id="no" hidden>Повторить</button></div>
+</div>
+<script>
+const S=[
+{t:'Что это',q:'Запиши суммарное уравнение фотосинтеза.',d:'Растение превращает энергию света в энергию химических связей: 6CO2 + 6H2O + свет → C6H12O6 + 6O2.',b:[['Где идёт','В каком органоиде идёт фотосинтез?','В хлоропластах — органоидах клетки с хлорофиллом.'],['Кто делает','Кроме растений, кто ещё фотосинтезирует?','Водоросли и цианобактерии.']]},
+{t:'Световая фаза',q:'Где идёт световая фаза и что на выходе?',d:'Идёт на мембранах тилакоидов. Свет и вода дают АТФ, НАДФН и кислород.',b:[['Фотолиз воды','Откуда берётся кислород фотосинтеза?','Из воды: свет расщепляет H2O, выделяется O2, электроны идут в цепь.'],['Электрон-транспортная цепь','Зачем электронам цепь?','Электроны движутся по мембране и дают энергию для синтеза АТФ и НАДФН.']]},
+{t:'Тёмная фаза (цикл Кальвина)',q:'Где идёт цикл Кальвина и что на входе?',d:'Идёт в строме. На входе CO2, АТФ и НАДФН, на выходе сахара.',b:[['Фиксация CO2','Какой фермент присоединяет CO2?','РуБисКо присоединяет CO2 к РуБФ.'],['Восстановление','Что нужно, чтобы получить сахара после фиксации?','АТФ и НАДФН превращают продукт фиксации в сахара (ФГА).'],['Регенерация РуБФ','Зачем цикл возвращает РуБФ?','Часть сахаров снова становится РуБФ, цикл замыкается и может повторяться.']]},
+{t:'Что влияет на скорость',q:'Что такое лимитирующий фактор?',d:'Скорость ограничивает самый дефицитный фактор.',b:[['Свет','Что будет при росте света, если CO2 мало?','Ничего: скорость упрётся в нехватку CO2.'],['CO2','Какая фаза страдает от нехватки CO2?','Тёмная: цикл Кальвина не получает сырьё.'],['Температура','Почему при сильном нагреве скорость падает?','Ферменты работают в оптимуме, при сильном нагреве разрушаются.']]}
+];
+const $=id=>document.getElementById(id),stage=$('stage'),c=$('c'),KEY='photo-map-v4';
+const DEFS='<defs><marker id="a" viewBox="0 0 10 10" markerWidth="6" markerHeight="6" refX="9" refY="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink);stroke:none"/></marker></defs>';
+let st={},v={x:0,y:0,z:1},cur=null,recall=true,nodes=[],edges=[];
+try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const clamp=(a,lo,hi)=>Math.min(hi,Math.max(lo,a));
+function apply(){
+  c.style.transform='translate('+v.x+'px,'+v.y+'px) scale('+v.z+')';
+  stage.style.backgroundSize=24*v.z+'px '+24*v.z+'px';
+  stage.style.backgroundPosition=v.x+'px '+v.y+'px';
+}
+function zoomAt(nz,cx,cy){
+  nz=clamp(nz,.5,2.5);
+  const wx=(cx-v.x)/v.z,wy=(cy-v.y)/v.z;
+  v.z=nz;v.x=cx-wx*nz;v.y=cy-wy*nz;apply();
+}
+function fit(){
+  const w=stage.clientWidth;
+  v.z=clamp(w/380,.8,1.5);v.x=(w-380*v.z)/2;v.y=6;apply();
+}
+function draw(){
+  let d=DEFS;
+  edges.forEach(([a,b,sp])=>{
+    if(sp){
+      const x1=a.x+a.w/2,y1=a.y+a.h+2,x2=b.x+b.w/2,y2=b.y-4;
+      d+='<path class="sp" d="M'+x1+' '+y1+' C'+x1+' '+(y1+30)+','+x2+' '+(y2-30)+','+x2+' '+y2+'" marker-end="url(#a)"/>';
+    }else{
+      const x1=a.x+a.w+2,y1=a.y+a.h/2,x2=b.x-4,y2=b.y+b.h/2,k=Math.max(30,(x2-x1)/2);
+      d+='<path d="M'+x1+' '+y1+' C'+(x1+k)+' '+y1+','+(x2-k)+' '+y2+','+x2+' '+y2+'" marker-end="url(#a)"/>';
+    }
+  });
+  $('l').innerHTML=d;
+}
+function paint(){
+  let k=0;
+  nodes.forEach(n=>{n.el.classList.toggle('k1',st[n.id]===1);n.el.classList.toggle('k2',st[n.id]===2);if(st[n.id]===1)k++});
+  $('pn').textContent=k+' из '+nodes.length;
+  $('fl').style.width=Math.round(k/nodes.length*100)+'%';
+}
+function reveal(on){$('px').hidden=!on;$('sh').hidden=on;$('ok').hidden=!on;$('no').hidden=!on}
+function pick(n){
+  cur=n;
+  nodes.forEach(m=>m.el.classList.remove('on'));
+  n.el.classList.add('on');
+  $('pt').textContent=n.t;$('pq').textContent=n.q;$('px').textContent=n.a;
+  reveal(!recall);
+}
+function add(cls,x,y,w,h,id,t,q,a,num){
+  const el=document.createElement('button');
+  el.className='nd '+cls;el.textContent=t;
+  el.style.cssText='left:'+x+'px;top:'+y+'px;width:'+w+'px;height:'+h+'px';
+  if(num){const b=document.createElement('span');b.className='nb';b.textContent=num;el.appendChild(b)}
+  const n={el,id,t,q,a,x,y,w,h};
+  el.onclick=e=>{if(e.detail===0)pick(n)};
+  c.appendChild(el);el.dataset.i=nodes.length;nodes.push(n);return n;
+}
+let Y=64,prev=null;
+const T=document.createElement('div');
+T.textContent='';c.appendChild(T);
+S.forEach((s,i)=>{
+  const n=s.b.length,total=n*52+(n-1)*12,H=Math.max(total,76);
+  const m=add('mn h'+i,16,Y+(H-76)/2,150,76,'s'+i,s.t,s.q,s.d,i+1);
+  if(prev)edges.push([prev,m,1]);
+  s.b.forEach((q,j)=>{
+    const b=add('br h'+i,212,Y+(H-total)/2+j*64,156,52,'b'+i+'_'+j,q[0],q[1],q[2]);
+    edges.push([m,b,0]);
+  });
+  prev=m;Y+=H+56;
+});
+draw();
+const ptrs=new Map();let g=null;
+stage.addEventListener('pointerdown',e=>{
+  if(e.target.closest('.fab'))return;
+  stage.setPointerCapture(e.pointerId);
+  ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  const r=stage.getBoundingClientRect();
+  if(ptrs.size===1){
+    const nd=e.target.closest('.nd'),n=nd?nodes[+nd.dataset.i]:null;
+    g={type:'one',x:e.clientX,y:e.clientY,vx:v.x,vy:v.y,n,nx:n?n.x:0,ny:n?n.y:0,moved:false};
+  }else if(ptrs.size===2){
+    const [a,b]=[...ptrs.values()];
+    g={type:'two',d:Math.hypot(a.x-b.x,a.y-b.y)||1,z:v.z,mx:(a.x+b.x)/2-r.left,my:(a.y+b.y)/2-r.top,vx:v.x,vy:v.y};
+  }
+});
+stage.addEventListener('pointermove',e=>{
+  if(!ptrs.has(e.pointerId)||!g)return;
+  ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  const r=stage.getBoundingClientRect();
+  if(g.type==='two'&&ptrs.size>=2){
+    const [a,b]=[...ptrs.values()];
+    const nz=clamp(g.z*Math.hypot(a.x-b.x,a.y-b.y)/g.d,.5,2.5);
+    const mx=(a.x+b.x)/2-r.left,my=(a.y+b.y)/2-r.top;
+    const wx=(g.mx-g.vx)/g.z,wy=(g.my-g.vy)/g.z;
+    v.z=nz;v.x=mx-wx*nz;v.y=my-wy*nz;apply();
+  }else if(g.type==='one'){
+    const dx=e.clientX-g.x,dy=e.clientY-g.y;
+    if(!g.moved&&Math.hypot(dx,dy)>8)g.moved=true;
+    if(!g.moved)return;
+    if(g.n){
+      g.n.x=g.nx+dx/v.z;g.n.y=g.ny+dy/v.z;
+      g.n.el.style.left=g.n.x+'px';g.n.el.style.top=g.n.y+'px';draw();
+    }else{v.x=g.vx+dx;v.y=g.vy+dy;apply()}
+  }
+});
+function end(e){
+  if(!ptrs.has(e.pointerId))return;
+  ptrs.delete(e.pointerId);
+  if(g&&g.type==='one'&&!g.moved&&g.n&&e.type==='pointerup')pick(g.n);
+  if(ptrs.size===1){
+    const p=[...ptrs.values()][0];
+    g={type:'one',x:p.x,y:p.y,vx:v.x,vy:v.y,n:null,nx:0,ny:0,moved:true};
+  }else if(ptrs.size===0)g=null;
+}
+stage.addEventListener('pointerup',end);
+stage.addEventListener('pointercancel',end);
+stage.addEventListener('wheel',e=>{
+  e.preventDefault();
+  const r=stage.getBoundingClientRect();
+  zoomAt(v.z*Math.exp(-e.deltaY*0.0015),e.clientX-r.left,e.clientY-r.top);
+},{passive:false});
+const mid=()=>[stage.clientWidth/2,stage.clientHeight/2];
+$('zi').onclick=()=>zoomAt(v.z*1.25,...mid());
+$('zo').onclick=()=>zoomAt(v.z/1.25,...mid());
+$('rm').onclick=e=>{recall=!recall;e.currentTarget.setAttribute('aria-pressed',String(recall));if(cur)reveal(!recall)};
+$('sh').onclick=()=>reveal(true);
+$('ok').onclick=()=>{if(cur){st[cur.id]=1;save();paint()}};
+$('no').onclick=()=>{if(cur){st[cur.id]=2;save();paint()}};
+$('rn').onclick=()=>{
+  const left=nodes.filter(n=>st[n.id]!==1&&n!==cur);
+  if(!left.length){$('pt').textContent='Всё отмечено как выученное';$('pq').textContent='Нажми «Повторить» на узлах, которые хочешь пройти ещё раз.';reveal(false);$('sh').hidden=true;return}
+  const n=left[Math.floor(Math.random()*left.length)];
+  pick(n);
+  c.classList.add('an');
+  v.x=stage.clientWidth/2-(n.x+n.w/2)*v.z;
+  v.y=stage.clientHeight/2-(n.y+n.h/2)*v.z;
+  apply();
+  setTimeout(()=>c.classList.remove('an'),400);
+};
+addEventListener('resize',fit);
+fit();paint();
+</script>
+</body>
+</html>
