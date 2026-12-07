@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Brainstorm — Тесты и умное повторение</title>
+<title>Brainstorm</title>
 <link rel="icon" type="image/png" href="./favicon.png">
 <link rel="apple-touch-icon" href="./logo.png">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -748,13 +748,13 @@ function getLandingItems() {
       key: id,
       icon: s.icon,
       title: s.name,
-      desc: `${s.blocks.length} блока вопросов · интервальное повторение и режим изучения`,
+      desc: `${s.blocks.length} блока · ${total} вопросов`,
       color: colors[id] || "#3b82f6",
       pill: `${known} / ${total}`,
       pillDone: known === total,
       pct,
       due,
-      cta: "К тестам",
+      cta: "Открыть",
       action: `selectSubject('${id}')`
     };
   });
@@ -762,27 +762,27 @@ function getLandingItems() {
     {
       key: "roadmap-v4",
       icon: "🌿",
-      title: "Карта темы: Фотосинтез",
-      desc: "Интерактивный граф из 4 блоков: световая фаза, цикл Кальвина и факторы скорости",
+      title: "Фотосинтез",
+      desc: "Карта темы · 4 блока",
       color: "#16a34a",
-      pill: "Интерактив",
+      pill: "Карта",
       pillDone: false,
       pct: null,
       due: 0,
-      cta: "Открыть карту",
+      cta: "Открыть",
       action: "location.href='./roadmap-v4.html'"
     },
     {
       key: "patan-test-v18",
       icon: "🧠",
       title: "Патанатомия — зачёт",
-      desc: "160 устных вопросов с уровнями, пропусками (cloze), подсказками и мнемоникой",
+      desc: "160 вопросов · уровни и мнемоника",
       color: "#8b5cf6",
       pill: "160 вопр.",
       pillDone: false,
       pct: null,
       due: 0,
-      cta: "Открыть тренажёр",
+      cta: "Открыть",
       action: "location.href='./patan-test-v18.html'"
     }
   );
@@ -835,8 +835,7 @@ function renderLandingItem(item) {
         <span class="ln-prog-txt">${item.pct}%</span>
       </div>
       <span class="ln-open">${esc(item.cta)} →</span>`
-    : `<span class="mu" style="font-size:12.5px">Отдельная страница</span>
-      <span class="ln-open">${esc(item.cta)} →</span>`;
+    : `<span class="ln-open">${esc(item.cta)} →</span>`;
 
   const admFoot = isAdmin
     ? `<label class="ln-adm-foot" title="${archived ? "Вернуть на главную" : "Перенести в архив"}">
@@ -882,20 +881,19 @@ function renderLanding(app) {
   const archiveSection = (archivedItems.length > 0 || isAdmin)
     ? `<div class="ln-arch-wrap">
         <button class="ln-arch-btn" onclick="toggleArchiveView()">
-          <span>📦 Архив разделов (${archivedItems.length})</span>
-          <span style="color:var(--lmu);font-size:13px">${showArchive ? "Скрыть ▲" : "Показать ▼"}</span>
+          <span>📦 Архив (${archivedItems.length})</span>
+          <span style="color:var(--lmu);font-size:13px">${showArchive ? "▲" : "▼"}</span>
         </button>
         ${showArchive ? `<div class="ln-arch-body">
-          <div class="mu" style="margin-bottom:12px;font-size:13px">Архивные материалы остаются полностью открытыми для всех пользователей</div>
           ${archivedItems.length > 0
             ? `<div class="ln-grid">${archivedItems.map(renderLandingItem).join("")}</div>`
-            : `<div class="mu" style="font-size:13.5px">В архиве пока нет страниц</div>`}
+            : `<div class="mu" style="font-size:13.5px">Пусто</div>`}
         </div>` : ""}
       </div>`
     : "";
 
   const authBtn = (!user && sb)
-    ? `<button class="ln-btn ${showAuthForm ? "" : "pri"}" onclick="toggleAuthForm()">${showAuthForm ? "Закрыть вход" : "Войти"}</button>`
+    ? `<button class="ln-btn ${showAuthForm ? "" : "pri"}" onclick="toggleAuthForm()">${showAuthForm ? "Закрыть" : "Войти"}</button>`
     : "";
 
   app.innerHTML = `
@@ -903,44 +901,23 @@ function renderLanding(app) {
       <div class="ln-brand">
         <img class="ln-logo" src="./logo.png" alt="Brainstorm">
         <span>Brainstorm</span>
-        <span class="ln-ver">v4.0</span>
       </div>
       <div class="ln-nav-r">
         ${authBtn}
-        <button class="ln-btn ico-b" onclick="toggleTheme()" title="Переключить тему">${isDark ? "☀️" : "🌙"}</button>
+        <button class="ln-btn ico-b" onclick="toggleTheme()" title="Сменить тему">${isDark ? "☀️" : "🌙"}</button>
       </div>
     </nav>
 
     ${renderLandingAuth()}
 
-    <section class="ln-hero">
-      <h1>${user ? "Учебный дашборд" : "Тесты, карты и умное повторение"}</h1>
-      <p class="ln-hero-sub">${user
-        ? "Ваш прогресс синхронизируется в облаке между устройствами"
-        : "Готовьтесь к занятиям и зачётам в одном месте — войдите, чтобы сохранять прогресс в облаке"}</p>
-      <div class="ln-stats">
-        <div class="ln-stat">
-          <div class="ln-stat-lbl">Освоено тестов</div>
-          <div class="ln-stat-val">${totalKnown} <span style="font-size:14px;font-weight:600;color:var(--lmu)">/ ${totalQ}</span></div>
-          <div class="ln-stat-bar"><i style="width:${overallPct}%"></i></div>
-        </div>
-        <div class="ln-stat">
-          <div class="ln-stat-lbl">К повторению</div>
-          <div class="ln-stat-val" style="color:${totalDue > 0 ? "var(--mid)" : "var(--ok)"}">${totalDue}</div>
-          <div class="ln-stat-sub">${totalDue > 0 ? "Вопросов ждут повторения" : "Все интервалы закрыты ✓"}</div>
-        </div>
-        <div class="ln-stat">
-          <div class="ln-stat-lbl">Активные модули</div>
-          <div class="ln-stat-val">${activeItems.length}</div>
-          <div class="ln-stat-sub">${archivedItems.length > 0 ? `Ещё ${archivedItems.length} в архиве` : "Все модули на главной"}</div>
-        </div>
+    <section class="ln-hero" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:18px 20px">
+      <h1 style="margin:0">Выберите предмет</h1>
+      <div class="ln-stat" style="padding:10px 14px;display:flex;align-items:center;gap:10px">
+        <span class="ln-stat-lbl" style="margin:0">К повторению</span>
+        <span class="ln-stat-val" style="margin:0;font-size:20px;color:${totalDue > 0 ? "var(--mid)" : "var(--ok)"}">${totalDue}</span>
       </div>
     </section>
 
-    <div class="ln-sec-hdr">
-      <span class="ln-sec-title">Учебные модули</span>
-      <span class="ln-sec-cnt">${activeItems.length} доступно</span>
-    </div>
     ${activeHtml}
     ${archiveSection}
   `;
