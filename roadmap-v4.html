@@ -720,7 +720,7 @@ function pick(n){
   cur=n;
   nodes.forEach(m=>m.el.classList.remove('on'));
   n.el.classList.add('on');
-  $('pt').textContent=n.t;$('pq').textContent=n.q;$('px').textContent=n.a;
+  $('pt').textContent=n.t;$('pq').hidden=true;$('px').textContent=n.a;
   reveal(!recall);
 }
 function add(cls,x,y,w,h,id,t,q,a,num){
@@ -741,6 +741,7 @@ function buildMap(){
   c.innerHTML='<svg id="l"></svg>';
   const qObj=TICKETS[ti].questions[qi],S=qObj.nodes,prefix='t'+TICKETS[ti].num+'_q'+qi+'_';
   $('pt').textContent=qObj.title;
+  $('pq').hidden=false;
   $('pq').textContent=qObj.full;
   $('px').hidden=true;$('sh').hidden=true;$('ok').hidden=true;$('no').hidden=true;
   const qEl=document.createElement('div');
