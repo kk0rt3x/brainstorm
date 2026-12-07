@@ -649,14 +649,7 @@ function renderAuthCard() {
       </div>
     </div>`;
   }
-  if (!showAuthForm) {
-    return `<div class="c" style="padding:12px 16px">
-      <div class="auth-bar">
-        <div class="mu">Прогресс хранится на устройстве</div>
-        <button onclick="toggleAuthForm()">Войти / Синхронизация</button>
-      </div>
-    </div>`;
-  }
+  if (!showAuthForm) return "";
   return `<div class="c">
     <div class="hdr" style="margin-bottom:6px">
       <b>Вход / Регистрация</b>
@@ -765,7 +758,10 @@ function renderLanding(app) {
             <div class="mu">Выберите предмет</div>
           </div>
         </div>
-        <button class="s ico" onclick="toggleTheme()" title="Сменить тему">${isDark ? "☀️" : "🌙"}</button>
+        <div style="display:flex;align-items:center;gap:8px;flex:none">
+          ${(!user && sb) ? `<button style="width:auto;margin:0;padding:8px 14px;font-size:14px" onclick="toggleAuthForm()">Войти</button>` : ""}
+          <button class="s ico" onclick="toggleTheme()" title="Сменить тему">${isDark ? "☀️" : "🌙"}</button>
+        </div>
       </div>
       ${activeHtml}
       ${archiveSection}
