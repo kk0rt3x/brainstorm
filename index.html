@@ -58,6 +58,12 @@ input{font:inherit;width:100%;padding:11px 12px;border-radius:10px;border:1px so
 .subj small{color:var(--mu);font-weight:400;font-size:13px}
 .pill{flex:none;font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--card);border:1px solid var(--bd);color:var(--mu)}
 .pill.done{border-color:var(--ok);color:var(--ok)}
+.subj-row{display:flex;align-items:stretch;gap:8px;margin-top:12px}
+.subj-row .subj{margin-top:0;flex:1}
+.arch-chk{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 10px;border-radius:12px;border:1.5px solid var(--bd);background:var(--bg);color:var(--mu);font-size:11px;font-weight:600;cursor:pointer;user-select:none;flex:none}
+.arch-chk input{width:18px;height:18px;margin:0;accent-color:var(--ac);cursor:pointer}
+.arch-box{margin-top:12px;padding-top:12px;border-top:1px dashed var(--bd)}
+.badge-adm{display:inline-block;font-size:11px;font-weight:600;padding:2px 7px;border-radius:999px;background:var(--okbg);color:var(--ok);margin-left:6px;vertical-align:middle}
 .dock{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--bd);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));z-index:5}
 .dk{max-width:640px;margin:0 auto;display:flex;gap:10px}
 .dk button{margin:0;flex:1;width:auto;min-height:50px}
@@ -123,6 +129,7 @@ const INTERVAL_LABELS = ["10 мин", "1 день", "3 дня", "7 дней", "1
 
 const KEY = "patan_388_srs_v2";
 const THEME_KEY = "patan_388_theme";
+const PAGE_SETTINGS_KEY = "patan_388_page_settings";
 
 let srs = loadSRS();
 let currentSubject = null; // null (landing) | "patan" | "micro"
@@ -131,12 +138,90 @@ let session = null;
 
 // Auth & Cloud sync state
 let user = null;
+let isAdmin = false;
+let pageSettings = loadPageSettings();
+let showArchive = false;
 let showAuthForm = false;
 let authBusy = false;
 let authMsg = "";
 let authErr = "";
 let syncStatus = "";
 let syncTimer = null;
+
+function loadPageSettings() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(PAGE_SETTINGS_KEY) || "{}");
+    return raw && typeof raw === "object" ? raw : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function savePageSettingsLocal() {
+  try {
+    localStorage.setItem(PAGE_SETTINGS_KEY, JSON.stringify(pageSettings));
+  } catch (e) {}
+}
+
+async function fetchPageSettings() {
+  if (!sb) return;
+  try {
+    const { data, error } = await sb.from("page_settings").select("page_key, archived");
+    if (!error && Array.isArray(data)) {
+      const next = {};
+      for (const row of data) next[row.page_key] = !!row.archived;
+      pageSettings = next;
+      savePageSettingsLocal();
+      render();
+    }
+  } catch (e) {}
+}
+
+async function checkAdmin() {
+  if (!sb || !user) {
+    isAdmin = false;
+    return;
+  }
+  try {
+    const { data, error } = await sb
+      .from("admins")
+      .select("user_id")
+      .eq("user_id", user.id)
+      .maybeSingle();
+    isAdmin = !error && !!(data && data.user_id);
+  } catch (e) {
+    isAdmin = false;
+  }
+}
+
+async function toggleArchivePage(pageKey, archived) {
+  if (!sb || !isAdmin) return;
+  const prev = !!pageSettings[pageKey];
+  pageSettings[pageKey] = !!archived;
+  savePageSettingsLocal();
+  render();
+  try {
+    const { error } = await sb.from("page_settings").upsert({
+      page_key: pageKey,
+      archived: !!archived,
+      updated_at: new Date().toISOString()
+    });
+    if (error) {
+      pageSettings[pageKey] = prev;
+      savePageSettingsLocal();
+      render();
+    }
+  } catch (e) {
+    pageSettings[pageKey] = prev;
+    savePageSettingsLocal();
+    render();
+  }
+}
+
+function toggleArchiveView() {
+  showArchive = !showArchive;
+  render();
+}
 
 function sub() {
   return currentSubject ? SUBJECTS[currentSubject] : null;
@@ -231,6 +316,7 @@ async function initAuth() {
     const { data } = await sb.auth.getSession();
     if (data && data.session && data.session.user) {
       user = data.session.user;
+      await checkAdmin();
       await pullCloud();
     }
     sb.auth.onAuthStateChange(async (event, sess) => {
@@ -239,8 +325,10 @@ async function initAuth() {
       user = nextUser;
       if (changed && user) {
         showAuthForm = false;
+        await checkAdmin();
         await pullCloud();
       } else if (changed && !user) {
+        isAdmin = false;
         syncStatus = "";
         render();
       }
@@ -275,6 +363,7 @@ async function doAuth(type) {
     } else {
       user = res.data.user;
       showAuthForm = false;
+      await checkAdmin();
       await pullCloud();
     }
   } catch (e) {
@@ -288,6 +377,7 @@ async function doLogout() {
   if (!sb) return;
   await sb.auth.signOut();
   user = null;
+  isAdmin = false;
   syncStatus = "";
   render();
 }
@@ -550,7 +640,7 @@ function renderAuthCard() {
     return `<div class="c" style="padding:12px 16px">
       <div class="auth-bar">
         <div>
-          <div style="font-weight:600">${esc(user.email)}</div>
+          <div style="font-weight:600">${esc(user.email)}${isAdmin ? `<span class="badge-adm">Админ</span>` : ""}</div>
           <div class="mu" id="syncBadge" style="font-size:12px"></div>
         </div>
         <button class="s" onclick="doLogout()">Выйти</button>
@@ -582,51 +672,98 @@ function renderAuthCard() {
   </div>`;
 }
 
-function renderLanding(app) {
-  const cur = document.documentElement.getAttribute("data-theme");
-  const isDark = cur === "dark" || (!cur && window.matchMedia("(prefers-color-scheme:dark)").matches);
-
-  const cards = ["patan", "micro"].map(id => {
+function getLandingItems() {
+  const items = ["patan", "micro"].map(id => {
     const s = SUBJECTS[id];
     const known = countKnown(id);
     const total = s.q.length;
     const pct = Math.round((known / total) * 100);
     const due = getDueIds(id).length;
     const subTxt = `${total} вопросов · Знаю ${pct}%` + (due > 0 ? ` · к повторению: ${due}` : "");
-    return `<button class="subj" onclick="selectSubject('${id}')">
+    return {
+      key: id,
+      title: `${s.icon} ${s.name}`,
+      subtitle: subTxt,
+      pill: `${known} / ${total}`,
+      pillDone: known === total,
+      action: `selectSubject('${id}')`
+    };
+  });
+  items.push(
+    {
+      key: "roadmap-v4",
+      title: "🗺️ Карта темы: Фотосинтез",
+      subtitle: "Интерактивная карта знаний · 4 блока · запоминание по узлам",
+      pill: "Карта",
+      pillDone: false,
+      action: "location.href='./roadmap-v4.html'"
+    },
+    {
+      key: "patan-test-v18",
+      title: "🧠 Патанатомия — зачёт",
+      subtitle: "160 вопросов · тренажёр с уровнями и мнемоникой",
+      pill: "160 вопр.",
+      pillDone: false,
+      action: "location.href='./patan-test-v18.html'"
+    }
+  );
+  return items;
+}
+
+function renderLandingItem(item) {
+  const archived = !!pageSettings[item.key];
+  const chk = isAdmin
+    ? `<label class="arch-chk" title="${archived ? "Убрать из архива" : "Отправить в архив"}">
+        <input type="checkbox" ${archived ? "checked" : ""} onchange="toggleArchivePage('${item.key}', this.checked)">
+        <span>${archived ? "В архиве" : "В архив"}</span>
+      </label>`
+    : "";
+  return `<div class="subj-row">
+    <button class="subj" onclick="${item.action}">
       <div>
-        <b>${s.icon} ${esc(s.name)}</b>
-        <small>${esc(subTxt)}</small>
+        <b>${esc(item.title)}</b>
+        <small>${esc(item.subtitle)}</small>
       </div>
-      <span class="pill ${known === total ? "done" : ""}">${known} / ${total}</span>
-    </button>`;
-  }).join("");
+      <span class="pill ${item.pillDone ? "done" : ""}">${esc(item.pill)}</span>
+    </button>
+    ${chk}
+  </div>`;
+}
+
+function renderLanding(app) {
+  const cur = document.documentElement.getAttribute("data-theme");
+  const isDark = cur === "dark" || (!cur && window.matchMedia("(prefers-color-scheme:dark)").matches);
+
+  const allItems = getLandingItems();
+  const activeItems = allItems.filter(it => !pageSettings[it.key]);
+  const archivedItems = allItems.filter(it => !!pageSettings[it.key]);
+
+  const activeHtml = activeItems.length > 0
+    ? activeItems.map(renderLandingItem).join("")
+    : `<div class="mu" style="margin-top:12px">Все страницы перенесены в архив</div>`;
+
+  const archiveSection = (archivedItems.length > 0 || isAdmin)
+    ? `<button class="s" style="margin-top:14px" onclick="toggleArchiveView()">
+        📦 Архив (${archivedItems.length}) ${showArchive ? "▲" : "▼"}
+      </button>
+      ${showArchive ? `<div class="arch-box">
+        <div class="mu" style="margin-bottom:4px">Архивные разделы доступны всем пользователям</div>
+        ${archivedItems.length > 0 ? archivedItems.map(renderLandingItem).join("") : `<div class="mu" style="margin-top:8px">В архиве пока пусто</div>`}
+      </div>` : ""}`
+    : "";
 
   app.innerHTML = `
     ${renderAuthCard()}
     <div class="c">
       <div class="hdr">
         <div>
-          <h1>Выберите предмет <span class="mu" style="font-weight:400;font-size:13px">v3.2</span></h1>
+          <h1>Выберите предмет <span class="mu" style="font-weight:400;font-size:13px">v3.3</span></h1>
           <div class="mu">Тесты и умное повторение</div>
         </div>
         <button class="s ico" onclick="toggleTheme()" title="Сменить тему">${isDark ? "☀️" : "🌙"}</button>
       </div>
-      ${cards}
-      <button class="subj" onclick="location.href='./roadmap-v4.html'">
-        <div>
-          <b>🗺️ Карта темы: Фотосинтез</b>
-          <small>Интерактивная карта знаний · 4 блока · запоминание по узлам</small>
-        </div>
-        <span class="pill">Карта</span>
-      </button>
-      <button class="subj" onclick="location.href='./patan-test-v18.html'">
-        <div>
-          <b>🧠 Патанатомия — зачёт</b>
-          <small>160 вопросов · тренажёр с уровнями и мнемоникой</small>
-        </div>
-        <span class="pill">160 вопр.</span>
-      </button>
+      ${activeHtml}
+      ${archiveSection}
     </div>
   `;
   updateSyncBadge();
@@ -800,6 +937,7 @@ function renderSummary(app) {
 
 initTheme();
 render();
+fetchPageSettings();
 initAuth();
 </script>
 </body>
