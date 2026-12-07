@@ -480,7 +480,7 @@ function buildMap(){
   qEl.style.cssText='left:16px;top:16px;width:210px';
   c.appendChild(qEl);
   const qh=Math.max(qEl.offsetHeight||72,72);
-  let X=16+210+44,maxY=16+qh,prev={x:16,y:16,w:210,h:qh};
+  let X=16+210+44,maxY=16+qh,prev=null;
   S.forEach((s,i)=>{
     const col='h'+(i%4);
     const m=add('mn '+col,X,16,174,72,prefix+'s'+i,s.t,s.q,s.d,i+1);
