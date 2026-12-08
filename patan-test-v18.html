@@ -47,7 +47,7 @@ textarea{width:100%;min-height:110px;font:inherit;padding:10px;border-radius:10p
 .tbl td.fl{font-weight:700;color:var(--mid);white-space:pre-line;min-width:95px}
 .tbli{font:inherit;width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);margin-top:8px}
 .opts{display:flex;flex-direction:column;gap:8px;margin-top:12px}
-.opt{display:flex;align-items:flex-start;gap:10px;width:100%;margin:0;padding:11px 12px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);text-align:left;font-size:15px;line-height:1.35;transition:border-color .15s,background .15s}
+.opt{display:flex;align-items:center;gap:10px;width:100%;margin:0;padding:12px 14px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);text-align:left;font-size:15.5px;font-weight:700;line-height:1.4;white-space:pre-line;transition:border-color .15s,background .15s}
 .opt.sel{border-color:var(--ac);background:rgba(37,99,235,.10);box-shadow:0 0 0 1px var(--ac)}
 .opt.ok{border-color:var(--ok);background:rgba(22,163,74,.14);color:var(--tx)}
 .opt.bad{border-color:var(--bad);background:rgba(220,38,38,.14);color:var(--tx)}
@@ -141,7 +141,7 @@ function tableHTML(){
   var bo='<option value="all"'+(bf==='all'?' selected':'')+'>Все блоки ('+Q.length+')</option>'+BL.map(function(b,i){return'<option value="'+i+'"'+(String(bf)===String(i)?' selected':'')+'>Блок '+(i+1)+': '+esc(b[0])+'</option>'}).join('');
   return '<div class="lb">Блок</div><select id="tblb">'+bo+'</select><input class="tbli" id="tblq" type="search" placeholder="Поиск по вопросу, ключевым словам или ответу..." value="'+esc(CF.tblq||'')+'"><div class="tblw"><table class="tbl"><thead><tr><th>№</th><th>Вопрос</th><th>Первые буквы</th><th>Скелет (ключевые слова)</th><th>Ответ</th></tr></thead><tbody id="tblbd">'+tableRowsHTML()+'</tbody></table></div>';
 }
-function home(){reset();onHome=true;app.style.maxWidth=CF.tab=='tbl'?'100%':'';app.style.padding=CF.tab=='tbl'?'12px 12px 24px':'';var l=xpl(),L=pool().length,K={test:'Отвечаете сами, потом оценка',multi:'Выберите все верные варианты ответа к вопросу',learn:'Сразу видны ответы, листайте свайпом (звёзды не даются)',cloze:'Ответ с пропусками: вспоминайте слово, нажимайте, чтобы проверить'},cur=-1;
+function home(){reset();onHome=true;app.style.maxWidth=CF.tab=='tbl'?'100%':'';app.style.padding=CF.tab=='tbl'?'12px 12px 24px':'';var l=xpl(),L=pool().length,K={test:'Отвечаете сами, потом оценка',multi:'Выберите правильное сокращение (первые буквы) для этого вопроса',learn:'Сразу видны ответы, листайте свайпом (звёзды не даются)',cloze:'Ответ с пропусками: вспоминайте слово, нажимайте, чтобы проверить'},cur=-1;
 LVS.forEach(function(v,k){if(cur<0&&!(LV[v.id]>=1))cur=k});
 var h='<button class="s" style="width:auto;margin:0 0 12px;padding:7px 12px;font-size:14px" onclick="location.href=\'./index.html\'">← Назад</button><div class="c"><div style="display:flex;justify-content:space-between;align-items:baseline"><h1 style="margin:0;color:var(--ok)">'+'Уровень '+l+'</h1><span>🔥 '+streakN()+'</span></div><div class="bar" style="margin-top:10px"><i style="width:'+(l<30?(XP-CUM[l])/cost(l)*100:100)+'%"></i></div><div class="mu sm">'+(l<30?(XP-CUM[l])+' / '+cost(l)+' опыта до уровня '+(l+1):'Максимальный уровень')+'</div></div>'+
 '<div class="c">'+seg('tab',[['map','Уровни'],['sw','Меч'],['free','Свободно'],['tbl','Таблица']],CF.tab)+(CF.tab=='sw'||CF.tab=='tbl'?'':'<div class="lb">Режим</div>'+seg('k',[['test','Повторять'],['multi','Выбор'],['cloze','Пропуски'],['learn','Учить']],CF.k)+'<div class="mu sm">'+K[CF.k]+'</div>');
@@ -167,75 +167,46 @@ function bindHead(q){bindHint(q);document.getElementById('hm').onclick=home;docu
 function mn(q){return q.mn?'<div class="mn"><b>💡 Запоминалка:</b> '+esc(q.mn)+'</div>':''}
 function rate(){document.querySelector('.dock').outerHTML=dock([['r0','b','Не знал'],['r5','m','Частично'],['r1','g','Верно']]);
 [['r0',0],['r5',0.5],['r1',1]].forEach(function(p){document.getElementById(p[0]).onclick=function(){nextQ(p[1])}})}
-function splitSk(sk){
-  var out=[],seen={};
-  String(sk||'').split('\n').forEach(function(line){
-    line=line.trim();if(!line)return;
-    var ci=line.indexOf(': ');
-    if(ci>0&&ci<28&&line.indexOf('→')>ci)line=line.slice(ci+2).trim();
-    line.split('→').forEach(function(p){
-      p=p.trim();var k=p.toLowerCase();
-      if(p&&!seen[k]){seen[k]=1;out.push(p)}
-    });
-  });
-  return out;
-}
 function buildMultiOpts(q){
-  var allC=splitSk(q.sk),cor=allC.length>4?sh(allC).slice(0,4):allC.slice();
-  var qTxt=(q.t+' '+q.sk+' '+q.a.join(' ')).toLowerCase(),used={},poolD=[];
-  cor.forEach(function(x){used[x.toLowerCase()]=1});
-  var others=sh(Q.filter(function(o){return o.id!==q.id&&o.b!==q.b})).concat(sh(Q.filter(function(o){return o.id!==q.id&&o.b===q.b})));
-  for(var i=0;i<others.length&&poolD.length<4;i++){
-    var pts=sh(splitSk(others[i].sk));
-    for(var j=0;j<pts.length;j++){
-      var d=pts[j],dl=d.toLowerCase();
-      if(!used[dl]&&qTxt.indexOf(dl)<0&&d.length>=3&&d.length<=75){used[dl]=1;poolD.push(d);break}
-    }
+  var used={},poolD=[];
+  used[q.fl]=1;
+  var same=sh(Q.filter(function(o){return o.id!==q.id&&o.b===q.b}));
+  var diff=sh(Q.filter(function(o){return o.id!==q.id&&o.b!==q.b}));
+  var cand=same.concat(diff);
+  for(var i=0;i<cand.length&&poolD.length<3;i++){
+    var f=cand[i].fl;
+    if(f&&!used[f]){used[f]=1;poolD.push(f)}
   }
-  var need=Math.min(4,Math.max(2,7-cor.length));
-  var items=cor.map(function(x){return{t:x,ok:1}}).concat(poolD.slice(0,need).map(function(x){return{t:x,ok:0}}));
-  return sh(items);
+  return sh([{t:q.fl,ok:1}].concat(poolD.map(function(f){return{t:f,ok:0}})));
 }
 function showMulti(){
   reset();
-  var q=S.l[S.i],optsL=buildMultiOpts(q),sel={},done=false,resV=0;
-  var optsHTML=optsL.map(function(o,idx){return'<button class="opt" data-i="'+idx+'"><span class="opt-ic">☐</span><span>'+esc(o.t)+'</span><span class="opt-st"></span></button>'}).join('');
-  app.innerHTML=topbar()+'<div class="c fade">'+head(q)+'<div class="mu sm">Выберите все верные варианты:</div><div class="opts" id="mopts">'+optsHTML+'</div><div id="x"></div></div>'+dock([['chk','','Проверить']]);
+  var q=S.l[S.i],optsL=buildMultiOpts(q),done=false,resV=0;
+  var optsHTML=optsL.map(function(o,idx){return'<button class="opt" data-i="'+idx+'"><span>'+esc(o.t)+'</span><span class="opt-st"></span></button>'}).join('');
+  app.innerHTML=topbar()+'<div class="c fade">'+head(q)+'<div class="mu sm">Выберите правильное сокращение:</div><div class="opts" id="mopts">'+optsHTML+'</div><div id="x"></div></div>'+dock([['skp','s','Пропустить']]);
   bindHead(q);
-  var chk=document.getElementById('chk');chk.disabled=true;
+  var flb=document.querySelector('.hbt[data-h="fl"]');if(flb)flb.hidden=true;
+  var last=S.i==S.l.length-1;
+  document.getElementById('skp').onclick=function(){if(!done)nextQ(0)};
   Array.prototype.forEach.call(document.querySelectorAll('#mopts .opt'),function(btn){
     btn.onclick=function(){
-      if(done)return;
-      var i=+btn.dataset.i;
-      sel[i]=!sel[i];
-      btn.classList.toggle('sel',!!sel[i]);
-      btn.querySelector('.opt-ic').textContent=sel[i]?'☑':'☐';
-      chk.disabled=!Object.keys(sel).some(function(k){return sel[k]});
+      if(done)return;done=true;
+      var i=+btn.dataset.i,chosen=optsL[i];
+      resV=chosen.ok?1:0;
+      optsL.forEach(function(o,k){
+        var el=document.querySelector('#mopts .opt[data-i="'+k+'"]');
+        if(o.ok){el.classList.add('ok');el.querySelector('.opt-st').textContent='✓ Верно'}
+        else if(k===i){el.classList.add('bad');el.querySelector('.opt-st').textContent='✕ Ошибка'}
+      });
+      var msg=resV?'<div class="mu" style="color:var(--ok);font-weight:700;margin-top:10px">✓ Верно!</div>':'<div class="mu" style="color:var(--bad);font-weight:700;margin-top:10px">✕ Неверно</div>';
+      var skh=q.sk?'<div class="hint" style="margin-top:10px"><b>Скелет:</b> '+esc(q.sk).replace(/\n/g,'<br>')+'</div>':'';
+      var x=document.getElementById('x');
+      x.innerHTML=msg+skh+mn(q)+'<div class="ans">'+lab(q.a)+'</div>';
+      document.querySelector('.dock').outerHTML=dock([['mnx','',last?'Завершить':'Дальше →']]);
+      document.getElementById('mnx').onclick=function(){nextQ(resV)};
+      x.scrollIntoView({behavior:'smooth',block:'nearest'});
     };
   });
-  chk.onclick=function(){
-    if(done)return;done=true;
-    var hit=0,wrong=0,tot=0;
-    optsL.forEach(function(o,i){
-      var el=document.querySelector('#mopts .opt[data-i="'+i+'"]'),picked=!!sel[i];
-      el.classList.remove('sel');
-      if(o.ok){
-        tot++;
-        if(picked){hit++;el.classList.add('ok');el.querySelector('.opt-ic').textContent='✓';el.querySelector('.opt-st').textContent='Верно'}
-        else{el.classList.add('miss');el.querySelector('.opt-ic').textContent='!';el.querySelector('.opt-st').textContent='Пропущено'}
-      }else if(picked){
-        wrong++;el.classList.add('bad');el.querySelector('.opt-ic').textContent='✕';el.querySelector('.opt-st').textContent='Неверно'
-      }
-    });
-    resV=(hit===tot&&wrong===0)?1:(hit>wrong?0.5:0);
-    var msg=resV===1?'<div class="mu" style="color:var(--ok);font-weight:700;margin-top:10px">✓ Всё верно! ('+hit+'/'+tot+')</div>':(resV===0.5?'<div class="mu" style="color:var(--mid);font-weight:700;margin-top:10px">~ Частично верно ('+hit+'/'+tot+(wrong?', лишних: '+wrong:'')+')</div>':'<div class="mu" style="color:var(--bad);font-weight:700;margin-top:10px">✕ Неверно ('+hit+'/'+tot+(wrong?', лишних: '+wrong:'')+')</div>');
-    var x=document.getElementById('x');
-    x.innerHTML=msg+mn(q)+'<div class="ans">'+lab(q.a)+'</div>';
-    var last=S.i==S.l.length-1;
-    document.querySelector('.dock').outerHTML=dock([['mnx','',last?'Завершить':'Дальше →']]);
-    document.getElementById('mnx').onclick=function(){nextQ(resV)};
-    x.scrollIntoView({behavior:'smooth',block:'nearest'});
-  };
 }
 function showOut(){reset();var q=S.l[S.i],cz=CF.k=='cloze';
 app.innerHTML=topbar()+'<div class="c fade">'+head(q)+(cz?'<div class="ans" id="an">'+lab(q.a,1)+'</div>':'<textarea id="t" placeholder="Ваш ответ"></textarea>')+'<div id="x"></div></div>'+dock(cz?[['sa','','Показать всё']]:[['sa','','Показать ответ']]);
