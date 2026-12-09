@@ -95,7 +95,13 @@ BL.forEach(function(b,i){var n=Q.filter(function(q){return q.b==i});o.push(['b'+
 if(CF.b=='f3')CF.b='all';
 return o.map(function(x){return'<option value="'+x[0]+'"'+(x[0]==CF.b?' selected':'')+'>'+esc(x[1])+'</option>'}).join('')}
 function topbar(){var n=S.l.length,p=(S.i+(CF.k=='learn'?1:0))/n*100;return'<div class="top"><button class="s x" id="hm" aria-label="Выйти">✕</button><div class="bar"><i style="width:'+p+'%"></i></div><span class="mu">'+(S.i+1)+'/'+n+'</span></div>'}
-function start(l){onHome=false;S={l:l,i:0,r:[]};show()}
+function start(l,m){onHome=false;S={l:l,i:0,r:[],m:m};show()}
+function setPool(k){return Q.filter(function(q){return k=='g1'?q.b<=4:k=='g2'?q.b>=5:q.b==+k})}
+function startLet(k){var p=sh(setPool(k)),n=(k=='g1'||k=='g2')?(+CF.gn||10):10;start(p.slice(0,n),'multi')}
+function letHTML(){var h='<div class="lb">Выбор по первым буквам</div><div class="mu sm">Выберите правильное сокращение. Блок — 10 случайных вопросов.</div>';
+BL.forEach(function(b,i){h+='<button class="s ls" data-s="'+i+'" style="text-align:left">Блок '+(i+1)+': '+esc(b[0])+' · 10 вопр.</button>'});
+h+='<div class="lb">Несколько блоков вместе</div>'+seg('gn',[['10','10'],['25','25'],['50','50']],String(CF.gn||10));
+h+='<button class="ls" data-s="g1">Блоки 1–5 вместе (ССС, ЖКТ)</button><button class="ls" data-s="g2">Блоки 6–11 вместе (почки, половые органы, эндокринка)</button>';return h}
 function go(){var p=pool();if(!p.length){alert('В этом наборе пока нет вопросов');return}start(sh(p).slice(0,CF.n||999))}
 var RK=['Абитуриент','Студент','Интерн','Ординатор','Врач','Заведующий','Профессор'];
 function lvls(){var L=[],c=0;BL.forEach(function(b,i){var qs=Q.filter(function(q){return q.b==i}),g=Math.ceil(qs.length/5),z=qs.length/g,p=0;for(var j=0;j<g;j++){var e=Math.round(z*(j+1));L.push({id:i+'-'+j,b:i,n:++c,q:qs.slice(p,e)});p=e}});return L}
@@ -144,10 +150,11 @@ function tableHTML(){
 function home(){reset();onHome=true;app.style.maxWidth=CF.tab=='tbl'?'100%':'';app.style.padding=CF.tab=='tbl'?'12px 12px 24px':'';var l=xpl(),L=pool().length,K={test:'Отвечаете сами, потом оценка',multi:'Выберите правильное сокращение (первые буквы) для этого вопроса',learn:'Сразу видны ответы, листайте свайпом (звёзды не даются)',cloze:'Ответ с пропусками: вспоминайте слово, нажимайте, чтобы проверить'},cur=-1;
 LVS.forEach(function(v,k){if(cur<0&&!(LV[v.id]>=1))cur=k});
 var h='<button class="s" style="width:auto;margin:0 0 12px;padding:7px 12px;font-size:14px" onclick="location.href=\'./index.html\'">← Назад</button><div class="c"><div style="display:flex;justify-content:space-between;align-items:baseline"><h1 style="margin:0;color:var(--ok)">'+'Уровень '+l+'</h1><span>🔥 '+streakN()+'</span></div><div class="bar" style="margin-top:10px"><i style="width:'+(l<30?(XP-CUM[l])/cost(l)*100:100)+'%"></i></div><div class="mu sm">'+(l<30?(XP-CUM[l])+' / '+cost(l)+' опыта до уровня '+(l+1):'Максимальный уровень')+'</div></div>'+
-'<div class="c">'+seg('tab',[['map','Уровни'],['sw','Меч'],['free','Свободно'],['tbl','Таблица']],CF.tab)+(CF.tab=='sw'||CF.tab=='tbl'?'':'<div class="lb">Режим</div>'+seg('k',[['test','Повторять'],['multi','Выбор'],['cloze','Пропуски'],['learn','Учить']],CF.k)+'<div class="mu sm">'+K[CF.k]+'</div>');
+'<div class="c">'+seg('tab',[['map','Уровни'],['sw','Меч'],['free','Свободно'],['tbl','Таблица'],['let','Буквы']],CF.tab)+(CF.tab=='sw'||CF.tab=='tbl'||CF.tab=='let'?'':'<div class="lb">Режим</div>'+seg('k',[['test','Повторять'],['multi','Выбор'],['cloze','Пропуски'],['learn','Учить']],CF.k)+'<div class="mu sm">'+K[CF.k]+'</div>');
 if(CF.tab=='map')h+=BL.map(function(b,i){return'<div class="lb">Блок '+(i+1)+': '+esc(b[0])+'</div><div class="lvs">'+LVS.filter(function(v){return v.b==i}).map(function(v){var k=v.n-1,op=openL(k),st=LV[v.id]||0;return'<button class="lv'+(k==cur?' cur':'')+'" data-k="'+k+'"'+(op?'':' disabled')+'><b>'+(op?v.n:'🔒')+'</b><span>'+(op?stars(st):'')+'</span><small>'+v.q.length+' вопр.</small></button>'}).join('')+'</div>'}).join('')+'</div>';
 else if(CF.tab=='sw')h+=swordHTML()+'</div>';
 else if(CF.tab=='tbl')h+=tableHTML()+'</div>';
+else if(CF.tab=='let')h+=letHTML()+'</div>';
 else h+='<div class="lb">Набор</div><select id="sb">'+opts()+'</select><div class="lb">Вопросов за раз</div>'+seg('n',[['5','5'],['10','10'],['20','20'],['0','Все '+L]],String(CF.n))+'</div>';
 h+='<div class="mu sm" id="sy" style="margin:0 4px 14px">'+syT()+'</div>';
 app.innerHTML=h+(CF.tab=='free'?dock([['go','','Начать']]):'');
@@ -156,7 +163,7 @@ var tb=document.getElementById('tblb');if(tb)tb.onchange=function(){CF.tblb=this
 var tq=document.getElementById('tblq');if(tq)tq.oninput=function(){CF.tblq=this.value;document.getElementById('tblbd').innerHTML=tableRowsHTML()};
 var gb=document.getElementById('go');if(gb){gb.onclick=go;KH=function(e){if(e.key=='Enter')go()}}
 var cb=document.querySelector('.lv.cur');if(cb)cb.scrollIntoView({block:'center'})}
-function show(){CF.k=='learn'?showLearn():CF.k=='multi'?showMulti():showOut()}
+function show(){var k=S.m||CF.k;k=='learn'?showLearn():k=='multi'?showMulti():showOut()}
 function nextQ(v){var qi=S.l[S.i].id,a=AT[qi]||[0,0];AT[qi]=[a[0]+1,a[1]+v];PR[qi]=v;save();S.r.push(v);S.i++;S.i<S.l.length?show():fin()}
 function atT(q){var a=AT[q.id];if(!a||!a[0])return'';var n=a[0],m=n%10,c=n%100,w=(m>=2&&m<=4&&(c<10||c>20))?'раза':'раз';return'<div class="tag at">Решали: '+n+' '+w+' · успешно '+Math.round(a[1]/n*100)+'%</div> '}
 function head(q){return'<button class="st'+(HD[q.id]?' on':'')+'" id="st" aria-label="Сложный вопрос">'+(HD[q.id]?'★':'☆')+'</button>'+atT(q)+'<div class="tag">Блок '+(q.b+1)+': '+esc(BL[q.b][0])+'</div><div class="q">'+esc(q.t)+'</div>'+hintHTML()}
@@ -232,9 +239,10 @@ app.innerHTML='<div class="c fade" style="text-align:center"><div class="mu">Р�
 dock(S.lv!=null?(S.pass&&S.lv+1<LVS.length?[['nw','s','К карте'],['nl','','Следующий ▶']]:[['nw','s','К карте'],['nl','','Ещё раз']]):miss.length?[['nw','s','Новый тест'],['rm','','Повторить ошибки']]:[['nw','','Новый тест']]);
 var nl=document.getElementById('nl');if(nl)nl.onclick=function(){startLevel(S.pass&&S.lv+1<LVS.length?S.lv+1:S.lv)};
 document.getElementById('nw').onclick=home;
-var rm=document.getElementById('rm');if(rm)rm.onclick=function(){start(sh(miss))}}
+var rm=document.getElementById('rm');if(rm)rm.onclick=function(){start(sh(miss),S.m)}}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.seg button');
 if(b){var g=b.parentNode.dataset.g;CF[g]=g=='n'?+b.dataset.v:b.dataset.v;save();home();return}
+b=e.target.closest&&e.target.closest('.ls');if(b){startLet(b.dataset.s);return}
 b=e.target.closest&&e.target.closest('.bu');if(b){if(!b.disabled)buy(b.dataset.e);return}
 b=e.target.closest&&e.target.closest('.lv');if(b&&!b.disabled)startLevel(+b.dataset.k)});
 window.onerror=function(m){var d=document.createElement('div');d.className='mu';d.style.cssText='margin:8px 4px;color:var(--bad)';d.textContent='Ошибка: '+m;app.appendChild(d)};
